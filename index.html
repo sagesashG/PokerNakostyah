@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Кости: учёт</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --fg: #f4f6ff;
@@ -23,7 +24,6 @@
     --stick: #1b2150;
     --bar: linear-gradient(90deg, #7c3aed, #db2777);
     --bar-bg: rgba(255, 255, 255, 0.15);
-    --divider: rgba(244, 246, 255, 0.55);
     --page: radial-gradient(1200px 600px at 10% -10%, rgba(124, 58, 237, 0.45), transparent 60%),
       radial-gradient(900px 500px at 110% 10%, rgba(236, 72, 153, 0.35), transparent 60%),
       linear-gradient(160deg, #0f172a, #1e1b4b 60%, #172554);
@@ -49,7 +49,6 @@
     --stick: #f5f9fe;
     --bar: #3b6fd8;
     --bar-bg: #d6e4f5;
-    --divider: #1d2b4a;
     --page: linear-gradient(to right, transparent 56px, #f08080 56px 58px, transparent 58px),
       repeating-linear-gradient(to bottom, transparent 0 27px, #9ec5e8 27px 28px),
       #fffdf5;
@@ -74,12 +73,71 @@
     --stick: #e4f2dc;
     --bar: #2f8f3a;
     --bar-bg: rgba(20, 61, 18, 0.18);
-    --divider: #0f2e0d;
     /* Сначала локальный grass.jpg, если его нет рядом — файл с Wikimedia. */
     --page: linear-gradient(rgba(10, 40, 10, 0.35), rgba(10, 40, 10, 0.35)),
       url("grass.jpg") center / cover,
       url("https://upload.wikimedia.org/wikipedia/commons/2/29/Green_grass_nature.jpg") center / cover,
       #4f9e3a;
+  }
+  /* Новый год: тёмно-синий вечер, золото, красный и падающий снег. */
+  :root[data-theme="newyear"] {
+    --fg: #fff8e7;
+    --muted: #f3d19c;
+    --card: rgba(10, 23, 52, 0.88);
+    --line: rgba(255, 214, 120, 0.34);
+    --head: rgba(153, 27, 27, 0.72);
+    --turn: rgba(255, 196, 61, 0.40);
+    --glow: #ffd166;
+    --calc: rgba(255, 209, 102, 0.22);
+    --plus-bg: rgba(22, 163, 74, 0.46);
+    --plus-fg: #dcfce7;
+    --minus-bg: rgba(220, 38, 38, 0.46);
+    --minus-fg: #fee2e2;
+    --table: rgba(8, 19, 46, 0.90);
+    --btn: linear-gradient(135deg, #dc2626, #b91c1c 55%, #eab308);
+    --ghost: rgba(255, 255, 255, 0.14);
+    --stick: #0a1a3d;
+    --bar: linear-gradient(90deg, #f8d477, #ef4444);
+    --bar-bg: rgba(255, 255, 255, 0.16);
+    --page: radial-gradient(900px 520px at 50% -10%, rgba(255, 214, 102, 0.26), transparent 62%),
+      radial-gradient(760px 520px at 0% 18%, rgba(220, 38, 38, 0.30), transparent 62%),
+      radial-gradient(760px 520px at 100% 28%, rgba(16, 185, 129, 0.22), transparent 62%),
+      radial-gradient(circle at 20% 40%, rgba(255, 255, 255, 0.10) 0 1px, transparent 2px),
+      radial-gradient(circle at 70% 75%, rgba(255, 255, 255, 0.08) 0 1px, transparent 2px),
+      linear-gradient(170deg, #06122b, #0b1f47 52%, #121a3a);
+    --page-size: auto, auto, auto, 22px 22px, 34px 34px, auto;
+  }
+  :root[data-theme="newyear"] .card {
+    box-shadow: 0 0 0 1px rgba(255, 214, 120, 0.10), 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+  :root[data-theme="newyear"] button:not(.choice):not(.ghost) {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  #snow {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    display: none;
+  }
+  :root[data-theme="newyear"] #snow { display: block; }
+  #snow span {
+    position: absolute;
+    top: -8vh;
+    font-style: normal;
+    color: #fff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+    animation: snowfall linear infinite;
+    will-change: transform;
+  }
+  @keyframes snowfall {
+    0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* Без анимации оставляем снежинки статичными на случайных местах экрана. */
+    #snow span { animation: none; transform: none; top: var(--sy, 30vh); }
   }
   [hidden] { display: none !important; }
   .theme-pick {
@@ -95,13 +153,25 @@
   body {
     margin: 0;
     min-height: 100vh;
-    padding: 16px;
+    padding: 0;
+    overflow: hidden;
     color: var(--fg);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 17px;
     font-variant-numeric: tabular-nums;
     background: var(--page);
     background-attachment: fixed;
+  }
+  /* Прокручивается только содержимое под шапкой; нижняя плашка хода зарезервирована отдельно и ничего не перекрывает. */
+  #app {
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.has-dock #app {
+    height: calc(100vh - 88px - env(safe-area-inset-bottom, 0px));
   }
   .card {
     background: var(--card);
@@ -145,10 +215,9 @@
   th { background: var(--head); font-weight: 700; }
   th.corner, td.label { position: sticky; left: 0; z-index: 1; background: var(--stick); }
   th.player { font-size: 17px; padding: 10px; }
+  th.player.left { opacity: 0.52; }
   th.school { font-size: 12px; color: var(--muted); font-weight: 600; }
   th.turn { background: var(--turn); animation: glow 1.6s ease-in-out infinite; }
-  /* На телевизоре, где видны все игроки, колонки разных игроков разделены жирной линией. */
-  body.tv th.psep, body.tv td.psep { border-right: 4px solid var(--divider); }
   @keyframes glow {
     0%, 100% { box-shadow: inset 0 -4px 0 var(--glow); }
     50% { box-shadow: inset 0 -4px 0 var(--glow), inset 0 0 18px var(--glow); }
@@ -199,26 +268,52 @@
   td input:disabled { opacity: 0.7; }
   td input:focus { outline: 2px solid #a78bfa; background: rgba(255, 255, 255, 0.2); }
   #sheet.fixing td input:not(:disabled) { outline: 2px dashed #a78bfa; }
-  /* Нижняя панель хода: «Вернуть ход» слева, «Передать ход» справа. */
-  .float-bar {
+  /* Нижняя плашка с кнопкой хода: отдельная полоса под прокручиваемой областью. */
+  .dock {
     position: fixed;
-    left: 50%;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    display: flex;
-    gap: 10px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    pointer-events: auto;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.96));
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
   }
-  .float-bar button {
-    padding: 15px 20px;
-    font-size: 17px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  :root[data-theme="notebook"] .dock { background: #f5f9fe; }
+  :root[data-theme="grass"] .dock { background: rgba(255, 255, 255, 0.94); }
+  :root[data-theme="newyear"] .dock { background: linear-gradient(135deg, #0a1a3d, #172554); }
+  .dock > * { pointer-events: auto; }
+  .dock-note {
+    pointer-events: none;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--stick);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
   }
-  .float-bar button:disabled { opacity: 0.5; }
-  /* Кнопка «Передать ход» висит над таблицей: оставляем под неё место,
-     чтобы нижние строки (Каре, Покер, Итог) можно было прокрутить выше кнопки. */
-  body.has-pass { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-  .credit { position: fixed; left: 8px; bottom: 6px; font-size: 11px; color: #fff; opacity: 0.85; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .dock-note:empty, .dock-note[hidden] { display: none; }
+  .float-pass {
+    padding: 16px 28px;
+    font-size: 18px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .float-pass.waiting { animation: passPulse 0.9s ease-in-out infinite; }
+  @keyframes passPulse {
+    0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 0 var(--glow); }
+    50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 6px transparent; }
+  }
+  .credit { position: fixed; left: 8px; bottom: 6px; font-size: 11px; color: #fff; opacity: 0.85; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); z-index: 2; }
   .credit a { color: #fff; }
   #toast {
     position: fixed;
@@ -233,6 +328,20 @@
     font-weight: 600;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     z-index: 10;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  #toast:not([hidden]) { animation: toastIn 0.28s ease; }
+  #toast[data-kind="error"] { background: linear-gradient(135deg, #991b1b, #7f1d1d); }
+  #toast[data-kind="warn"] { background: linear-gradient(135deg, #b45309, #92400e); }
+  #toast[data-kind="info"] { background: linear-gradient(135deg, #4338ca, #1e40af); }
+  #toast[data-kind="good"] { background: linear-gradient(135deg, #0891b2, #2563eb); }
+  #toast[data-kind="bonus"] { background: linear-gradient(135deg, #ca8a04, #f59e0b 55%, #ea580c); box-shadow: 0 10px 34px rgba(245, 158, 11, 0.45); }
+  #toast[data-kind="poker"] { background: linear-gradient(135deg, #7c3aed, #b45309 55%, #f59e0b); box-shadow: 0 10px 34px rgba(245, 158, 11, 0.45); }
+  #toast[data-kind="winner"] { background: linear-gradient(135deg, #f59e0b, #db2777 52%, #7c3aed); box-shadow: 0 10px 38px rgba(219, 39, 119, 0.45); font-size: 19px; }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, -18px) scale(0.96); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
   }
   .confetti {
     position: fixed;
@@ -244,10 +353,44 @@
     animation-name: fall;
     animation-timing-function: linear;
     animation-fill-mode: forwards;
+    will-change: transform, opacity;
   }
-  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .confetti.shape-circle { border-radius: 50%; }
+  .confetti.shape-diamond { border-radius: 2px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .confetti.shape-ribbon { border-radius: 2px; }
+  .confetti.glyph {
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+  }
+  .confetti.burst {
+    animation-name: burst;
+    animation-timing-function: cubic-bezier(0.14, 0.72, 0.32, 1);
+  }
+  @keyframes fall {
+    0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--dx, 0px), 112vh, 0) rotate(var(--rot, 720deg)); opacity: 0.85; }
+  }
+  @keyframes burst {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.4); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(var(--rot, 540deg)) scale(1); opacity: 0; }
+  }
+  @keyframes popGood {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  td.good input { animation: popGood 0.35s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .confetti, .float-pass.waiting, td.good input, #toast:not([hidden]) { animation: none !important; }
+  }
   /* Телевизор: всё лишнее убрано, таблица масштабируется под экран целиком (см. fitTv). */
-  body.tv { padding: 8px; }
+  body.tv #app { padding: 8px; }
   body.tv .add-box, body.tv #turnInfo { display: none; }
   body.tv .theme-pick { position: fixed; right: 8px; bottom: 8px; margin: 0; z-index: 5; opacity: 0.6; }
   body.tv #room > .card:first-child { padding: 6px 12px; margin-bottom: 8px; }
@@ -261,10 +404,14 @@
 </head>
 <body>
 
+<div id="snow" aria-hidden="true"></div>
+
+<div id="app">
 <select id="themeSel" class="theme-pick">
   <option value="main">Основная</option>
   <option value="notebook">Тетрадь</option>
   <option value="grass">Трава</option>
+  <option value="newyear">🎄 Новый год</option>
 </select>
 
 <div id="join" class="card">
@@ -285,8 +432,10 @@
       <span id="status"></span>
       <span id="whoami"></span>
       <span style="flex: 1"></span>
+      <button id="autoPassBtn" class="ghost" hidden title="Автоматически передавать ход следующему игроку после ввода значения">⏱ Автоход: выкл</button>
+      <button id="quitGameBtn" class="ghost" hidden title="Выйти из текущей игры: ходы будут пропускаться, результат не попадёт в итоги">Выйти из игры</button>
       <button id="switchBtn" class="ghost">Сменить</button>
-      <button id="leaveBtn" class="ghost">Выйти</button>
+      <button id="leaveBtn" class="ghost" title="Вернуться к списку комнат, игра сохранится">Покинуть комнату</button>
       <button id="closeBtn" class="ghost">Закрыть комнату</button>
     </div>
     <details class="add-box">
@@ -316,12 +465,13 @@
   </div>
   <div class="scroll"><table id="sheet"></table></div>
 </div>
+</div>
 
 <div id="toast" hidden></div>
 
-<div id="floatBar" class="float-bar" hidden>
-  <button id="floatBack" class="ghost" title="Передать ход предыдущему игроку">← Вернуть ход</button>
-  <button id="floatPass">Пропустить ход</button>
+<div id="dock" class="dock" hidden>
+  <span id="dockNote" class="dock-note" hidden></span>
+  <button id="floatPass" class="float-pass">Пропустить ход</button>
 </div>
 
 <div id="credit" class="credit" hidden>
@@ -343,8 +493,10 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-// Комната живёт, пока в неё вносят изменения. Через два дня без изменений она удаляется.
-const ROOM_TTL_MS = 2 * 24 * 60 * 60 * 1000;
+// Незавершённая комната без изменений удаляется через 7 дней. Завершённые игры хранятся, пока комнату не закроют.
+const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+// Задержка автопередачи хода после записи значения.
+const AUTO_PASS_MS = 2000;
 
 // Три школы. У каждого игрока своя колонка на каждую школу.
 const SCHOOLS = [
@@ -378,22 +530,28 @@ const range = (from, to, step = 1) => {
   return out;
 };
 
-// Кратность проверяем только там, где она точно известна:
-// строки 1–6 — n × количество кубиков с номиналом n (от 0 до 5);
-// К — четыре одинаковых кубика (4 × номинал); Покер — пять одинаковых (5 × номинал).
-// Для П, 2П, Ф и «+»/«−» проверяется только максимум (и минимум у Ф).
+// Допустимые значения строк:
+// 1–6 — n × количество кубиков с номиналом n (от 0 до 5);
+// Пара — сумма двух одинаковых: чётные 2–12;
+// Две пары — чётные суммы от 6 до 24 (включая 4 одинаковых как две пары);
+// Фул Хаус — 3×a + 2×b, a ≠ b: 7–9, 11–24, 26–28 (10 и 25 невозможны);
+// Каре — четыре одинаковых (4 × номинал); Покер — пять одинаковых (5 × номинал).
+// Для «+» и «−» допустима любая сумма пяти кубиков: 0 или 5–30.
 function allowedValues(k) {
   if (/^u[1-6]$/.test(k)) {
     const n = Number(k[1]);
     return range(0, 5).map(i => n * i);
   }
+  if (k === 'pair') return [0, ...range(2, 12, 2)];
+  if (k === 'twoPair') return [0, ...range(6, 24, 2)];
+  if (k === 'full') return [0, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28];
   if (k === 'kare') return [0, ...range(4, 24, 4)];
   if (k === 'poker') return [0, ...range(5, 30, 5)];
   return null;
 }
 
 // Наибольшее значение строки.
-const LIMITS = { pair: 12, twoPair: 24, full: 30, kare: 24, poker: 30, plus: 30, minus: 30 };
+const LIMITS = { pair: 12, twoPair: 24, full: 28, kare: 24, poker: 30, plus: 30, minus: 30 };
 function limitOf(k) {
   if (/^u[1-6]$/.test(k)) return 5 * Number(k[1]);
   return LIMITS[k] ?? Infinity;
@@ -404,12 +562,13 @@ function optionsOf(k) {
   const allowed = allowedValues(k);
   if (allowed) return allowed;
   const max = limitOf(k);
+  if (k === 'plus' || k === 'minus') return Number.isFinite(max) ? [0, ...range(5, max)] : [];
   return Number.isFinite(max) ? range(0, max) : [];
 }
 
 // Наименьшее ненулевое значение строки (0 всегда допустим — «не записано»).
-// «+» и «−» — сумма всех пяти кубиков, поэтому минимум 5 и максимум 30.
-const MINIMUMS = { full: 5, plus: 5, minus: 5 };
+// «+» и «−» — сумма всех пяти кубиков, поэтому минимум 5 и максимум 30; у Фул Хауса минимум 7.
+const MINIMUMS = { full: 7, plus: 5, minus: 5 };
 
 // Проверка значения. Возвращает текст ошибки или null.
 function checkValue(k, v) {
@@ -434,6 +593,11 @@ let mode = null;
 let fixMode = false;
 // Ход, на котором последний раз вибрировало устройство.
 let lastTurn = null;
+let autoPassTimer = null;
+let connectedRef = null;
+let newRoomBusy = false;
+let toastTimer = null;
+const toastQueue = [];
 
 const cellKey = (school, k) => `s${school}_${k}`;
 
@@ -475,33 +639,44 @@ function nextCell(cells, school) {
   return seq.find(k => val(cells, school, k) == null) || null;
 }
 
-// Ноль разрешён в любой ячейке: так «сжигают» ненужную строку, даже если школа
-// до неё ещё не дошла по порядку. Ненулевое значение — только в открытую ячейку.
-function valueAllowed(cells, school, k, v) {
-  return v === 0 || isOpen(cells, school, k);
-}
-
-// Писать можно в любую незаполненную ячейку своей колонки (значение проверит valueAllowed),
-// а также переписать ту самую ячейку, которую записали в этом ходу (исправление опечатки).
-// В режиме исправления можно поправить любую уже заполненную ячейку.
-// Телевизор (master) правит любую ячейку любого игрока в любой ход.
-function isEditable(room, playerIndex, school, k, fix = false, master = false) {
-  if (!room || !room.players || !room.players[playerIndex]) return false;
-  if (master) return true;
-  if ((room.turn || 0) !== playerIndex) return false;
-  const cells = room.players[playerIndex].cells;
+function isEditable(room, playerIndex, school, k, fix = false) {
+  if (!room || !room.players || (room.turn || 0) !== playerIndex) return false;
+  const player = room.players[playerIndex];
+  if (!player || player.left) return false;
+  if (gameDone(room.players)) return false;
+  const cells = player.cells || {};
   const filled = val(cells, school, k) != null;
-  if (fix) return filled;
-  if (room.entered) return room.enteredCell === cellKey(school, k);
-  return !filled;
+  // Режим исправления позволяет менять уже заполненные ячейки, не мешая обычному вводу.
+  if (fix && filled) return true;
+  if (!isOpen(cells, school, k)) return false;
+  if (!room.entered) return !filled;
+  return room.enteredCell === cellKey(school, k);
 }
 
 function filledCount(player) {
   return Object.keys((player && player.cells) || {}).length;
 }
 
+// Игра окончена, когда заполнили свои таблицы все оставшиеся (не вышедшие) игроки.
 function gameDone(players) {
-  return players.length > 0 && players.every(p => filledCount(p) === CELLS_PER_PLAYER);
+  const active = (players || []).filter(p => p && !p.left);
+  return active.length > 0 && active.every(p => filledCount(p) === CELLS_PER_PLAYER);
+}
+
+// Следующий активный игрок по кругу (вышедших пропускаем).
+function nextActiveIndex(players, from) {
+  const n = (players || []).length;
+  if (!n) return 0;
+  for (let step = 1; step <= n; step++) {
+    const idx = ((from || 0) + step) % n;
+    if (!players[idx].left) return idx;
+  }
+  return (from || 0) % n;
+}
+
+// «Хорошее» значение строки: в «+» больше 22, в «−» от 1 до 9. Ноль хорошим не считается.
+function isGood(k, v) {
+  return v != null && v > 0 && ((k === 'plus' && v > 22) || (k === 'minus' && v < 10));
 }
 
 function esc(s) {
@@ -534,148 +709,252 @@ function setMode(m) {
   render();
 }
 
-let toastTimer;
-function toast(text) {
+function toast(text, kind = 'error') {
+  toastQueue.push({ text, kind });
+  if (!toastTimer) nextToast();
+}
+
+function nextToast() {
   const el = document.getElementById('toast');
-  el.textContent = text;
+  const item = toastQueue.shift();
+  if (!item) {
+    el.hidden = true;
+    el.textContent = '';
+    toastTimer = null;
+    return;
+  }
+  el.textContent = item.text;
+  el.dataset.kind = item.kind;
   el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 5000);
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  toastTimer = setTimeout(() => {
+    toastTimer = null;
+    nextToast();
+  }, item.kind === 'error' || item.kind === 'warn' ? 4000 : 3600);
 }
 
 // Звук без файлов: короткие тона через Web Audio. Без поддержки просто молчим.
 let audioCtx = null;
-function tones(seq) {
+function tones(seq, opts = {}) {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    let t = audioCtx.currentTime;
-    for (const [freq, dur] of seq) {
+    const wave = opts.wave || 'triangle';
+    const vol = opts.gain ?? 0.18;
+    const gap = opts.gap ?? 0.9;
+    let t = audioCtx.currentTime + (opts.delay || 0) + 0.01;
+    for (const item of seq) {
+      const freq = item[0];
+      const dur = item[1];
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.2, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.type = item[2] || wave;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       osc.connect(gain).connect(audioCtx.destination);
       osc.start(t);
-      osc.stop(t + dur);
-      t += dur * 0.9;
+      osc.stop(t + dur + 0.03);
+      t += dur * gap;
     }
   } catch (e) { /* без звука просто ничего не играем */ }
 }
 
-// Конфетти из CSS-элементов. При «уменьшении движения» в системе не запускаем.
-function confetti(n = 60) {
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['#f43f5e', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#fb923c'];
+// Набор коротких мелодий для разных событий игры.
+const sfx = {
+  write: () => tones([[520, 0.055]], { wave: 'sine', gain: 0.07 }),
+  good: () => tones([[784, 0.09], [988, 0.09], [1319, 0.18]], { wave: 'sine', gain: 0.13, gap: 0.82 }),
+  bonus: () => tones([[659, 0.1], [784, 0.1], [988, 0.1], [1319, 0.3], [1568, 0.2]], { wave: 'triangle', gain: 0.16 }),
+  poker: () => tones([[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.12], [1319, 0.12], [1568, 0.38]], { wave: 'triangle', gain: 0.18 }),
+  winner: () => {
+    tones([[523, 0.15], [659, 0.15], [784, 0.15], [1047, 0.15], [1319, 0.15], [1568, 0.15], [2093, 0.5]], { wave: 'triangle', gain: 0.19 });
+    tones([[262, 0.65], [330, 0.65], [392, 0.65]], { wave: 'sine', gain: 0.07, delay: 0.25, gap: 0.94 });
+  },
+  turn: () => tones([[587, 0.09], [880, 0.18]], { wave: 'sine', gain: 0.11 }),
+  pass: () => tones([[494, 0.06], [392, 0.09]], { wave: 'sine', gain: 0.08 }),
+  undo: () => tones([[392, 0.06], [294, 0.11]], { wave: 'sine', gain: 0.09 }),
+  error: () => tones([[196, 0.11], [147, 0.16]], { wave: 'square', gain: 0.045 }),
+  toggle: () => tones([[660, 0.06]], { wave: 'sine', gain: 0.08 }),
+};
+
+function prefersReducedMotion() {
+  return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+// Универсальные частицы: «дождь» сверху или разлёт из точки.
+function confetti(n = 60, opts = {}) {
+  if (prefersReducedMotion()) return;
+  const {
+    colors = ['#f43f5e', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#fb923c'],
+    shapes = ['rect', 'circle', 'ribbon'],
+    mode = 'fall',
+    originX = window.innerWidth / 2,
+    originY = window.innerHeight * 0.45,
+    range = Math.min(window.innerWidth, window.innerHeight) * 0.55,
+    delay = 0,
+    speed = 1
+  } = opts;
+  const glyphs = { star: ['★', '✦', '✧'], snow: ['❄', '❅', '❆'], heart: ['♥'] };
   for (let i = 0; i < n; i++) {
     const el = document.createElement('i');
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const color = colors[Math.floor(Math.random() * colors.length)];
     el.className = 'confetti';
-    el.style.left = Math.random() * 100 + 'vw';
-    el.style.background = colors[i % colors.length];
-    el.style.animationDelay = Math.random() * 0.6 + 's';
-    el.style.animationDuration = 2 + Math.random() * 1.5 + 's';
+    if (glyphs[shape]) {
+      el.classList.add('glyph');
+      const arr = glyphs[shape];
+      el.textContent = arr[Math.floor(Math.random() * arr.length)];
+      el.style.color = color;
+      el.style.fontSize = (12 + Math.random() * 13).toFixed(0) + 'px';
+    } else {
+      el.classList.add('shape-' + shape);
+      el.style.background = color;
+      const w = shape === 'ribbon' ? 4 + Math.random() * 4 : 6 + Math.random() * 6;
+      const h = shape === 'ribbon' ? 12 + Math.random() * 10 : 8 + Math.random() * 8;
+      el.style.width = w.toFixed(0) + 'px';
+      el.style.height = h.toFixed(0) + 'px';
+    }
+    let life;
+    if (mode === 'burst') {
+      el.classList.add('burst');
+      el.style.left = originX + 'px';
+      el.style.top = originY + 'px';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = range * (0.35 + Math.random() * 0.75);
+      el.style.setProperty('--bx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+      el.style.setProperty('--by', (Math.sin(angle) * dist + Math.random() * 40).toFixed(1) + 'px');
+      el.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      const d = (0.75 + Math.random() * 0.55) * speed;
+      const dl = delay + Math.random() * 0.12;
+      el.style.animationDuration = d + 's';
+      el.style.animationDelay = dl + 's';
+      life = (d + dl + 0.25) * 1000;
+    } else {
+      el.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 180).toFixed(0) + 'px');
+      el.style.setProperty('--rot', (Math.random() * 1080 - 540).toFixed(0) + 'deg');
+      const d = (2.2 + Math.random() * 2.1) * speed;
+      const dl = delay + Math.random() * 0.55;
+      el.style.animationDuration = d + 's';
+      el.style.animationDelay = dl + 's';
+      life = (d + dl + 0.3) * 1000;
+    }
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 4000);
+    setTimeout(() => el.remove(), life);
   }
 }
 
-// Ячейку сожгли нулём: короткое грустное «о-оу» — три ноты вниз с подъездом.
-function sadZero() {
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const t0 = audioCtx.currentTime;
-    [[392, 0, 0.22], [330, 0.2, 0.22], [262, 0.4, 0.8]].forEach(([freq, offset, dur]) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, t0 + offset);
-      // Лёгкий спуск внутри ноты — получается «о-оу», а не три отдельных пика.
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.86, t0 + offset + dur);
-      gain.gain.setValueAtTime(0.0001, t0 + offset);
-      gain.gain.exponentialRampToValueAtTime(0.18, t0 + offset + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + dur);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t0 + offset);
-      osc.stop(t0 + offset + dur + 0.02);
-    });
-  } catch (e) { /* без звука просто молчим */ }
+function burstConfetti(x, y, n, colors, shapes, delay = 0) {
+  confetti(n, {
+    colors, shapes, mode: 'burst', originX: x, originY: y, delay,
+    range: Math.min(window.innerWidth, window.innerHeight) * 0.58
+  });
 }
 
-// Ход перешёл к следующему игроку: короткий восходящий «дзинь» (659 → 880 Гц).
-function turnChime() {
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const t0 = audioCtx.currentTime;
-    [[659, 0, 0.12], [880, 0.1, 0.16]].forEach(([freq, offset, dur]) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, t0 + offset);
-      gain.gain.setValueAtTime(0.0001, t0 + offset);
-      gain.gain.exponentialRampToValueAtTime(0.14, t0 + offset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + dur);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t0 + offset);
-      osc.stop(t0 + offset + dur + 0.02);
-    });
-  } catch (e) { /* без звука просто молчим */ }
+function isNewYearTheme() {
+  return document.documentElement.dataset.theme === 'newyear';
 }
 
-// Покер записан: короткий фанфар и конфетти.
+// Хорошее значение строки: лёгкие искры и короткий звон.
+function celebrateGood() {
+  sfx.good();
+  burstConfetti(window.innerWidth / 2, window.innerHeight * 0.32, 16, ['#fde047', '#7dd3fc', '#ffffff', '#fbbf24'], ['star', 'circle'], 0);
+}
+
+// Бонус +30: золотые звёзды и снежинки.
+function celebrateBonus(name, schoolTitle) {
+  sfx.bonus();
+  const ny = isNewYearTheme();
+  confetti(36, { colors: ['#fde047', '#f59e0b', '#fff7cc', '#fbbf24'], shapes: ny ? ['snow', 'star', 'snow'] : ['star', 'circle', 'star'], speed: 0.85 });
+  burstConfetti(window.innerWidth / 2, window.innerHeight * 0.28, 22, ['#fde047', '#fff7cc', '#f59e0b'], ny ? ['snow', 'star'] : ['star'], 0.05);
+  toast(`✨ Бонус +30! ${name} · ${schoolTitle}`, 'bonus');
+}
+
+// Покер записан: золотой фанфар, звёздный дождь и разлёт частиц.
 function celebratePoker(name) {
-  tones([[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.4]]);
-  confetti(50);
-  toast(`👑 Покер! ${name}`);
+  sfx.poker();
+  const ny = isNewYearTheme();
+  const colors = ny ? ['#fde047', '#f59e0b', '#f8fafc', '#7dd3fc', '#f472b6'] : ['#fde047', '#f59e0b', '#fbbf24', '#fff7cc', '#c084fc'];
+  confetti(72, { colors, shapes: ny ? ['star', 'snow', 'diamond', 'ribbon', 'snow'] : ['star', 'diamond', 'ribbon', 'star'], speed: 0.95 });
+  burstConfetti(window.innerWidth / 2, window.innerHeight * 0.3, 34, colors, ny ? ['snow', 'star', 'ribbon'] : ['star', 'ribbon'], 0);
+  toast(`👑 Покер! ${name}`, 'poker');
 }
 
-// Игра окончена: победитель получает отдельную мелодию и конфетти.
+// Игра окончена: длинный фанфар, разноцветный дождь и три залпа.
 function celebrateWinner(players) {
-  const winner = players
+  const active = (players || []).filter(p => p && !p.left);
+  if (!active.length) return;
+  const winner = active
     .map(p => ({ name: p.name, total: SCHOOLS.reduce((t, sc) => t + schoolScore(p.cells, sc.id).total, 0) }))
     .sort((a, b) => b.total - a.total)[0];
-  tones([[523, 0.15], [659, 0.15], [784, 0.15], [1047, 0.15], [1319, 0.5]]);
-  confetti(140);
-  toast(`🏆 Первое место: ${winner.name} (${winner.total})`);
+  sfx.winner();
+  const ny = isNewYearTheme();
+  const colors = ny ? ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#e0f2fe', '#fff7cc'] : ['#f43f5e', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#fb923c'];
+  confetti(120, { colors, shapes: ny ? ['ribbon', 'circle', 'star', 'snow', 'diamond'] : ['ribbon', 'circle', 'star', 'rect', 'diamond'], speed: 1.05 });
+  const shapes = ny ? ['star', 'snow', 'ribbon', 'circle'] : ['star', 'ribbon', 'circle'];
+  burstConfetti(window.innerWidth * 0.18, window.innerHeight * 0.48, 36, colors, shapes, 0.05);
+  burstConfetti(window.innerWidth * 0.82, window.innerHeight * 0.48, 36, colors, shapes, 0.2);
+  burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.34, 44, colors, shapes, 0.38);
+  toast(`🏆 Первое место: ${winner.name} (${winner.total})`, 'winner');
 }
 
-// Сравниваем прошлое и новое состояние комнаты и празднуем изменения.
-function celebrateChanges(prev, next) {
-  const before = prev.players || [];
+// Собираем праздничные события по разнице прошлого и нового состояния комнаты.
+function collectEvents(prev, next) {
+  const events = [];
+  const before = (prev && prev.players) || [];
   const after = (next && next.players) || [];
   for (const p of after) {
+    if (p.left) continue;
     const old = before.find(q => q.name === p.name);
     if (!old) continue;
-    const newPoker = SCHOOLS.some(sc => {
-      const key = cellKey(sc.id, 'poker');
-      const was = old.cells && old.cells[key];
-      const now = p.cells && p.cells[key];
-      return now > 0 && !was;
-    });
-    if (newPoker) celebratePoker(p.name);
-    // Ноль — «сожжённая» ячейка: игрок от неё отказался, играем грустный звук.
-    // Отличаем «записали 0» от «ячейки ещё не было»: пустая ячейка значения не имеет.
-    const burntZero = Object.keys(p.cells || {}).some(key => {
-      const now = Number(p.cells[key]);
-      const had = old.cells && old.cells[key] != null;
-      const was = had ? Number(old.cells[key]) : null;
-      return now === 0 && was !== 0;
-    });
-    if (burntZero) sadZero();
+    const oldCells = old.cells || {};
+    const newCells = p.cells || {};
+    for (const sc of SCHOOLS) {
+      const pokerKey = cellKey(sc.id, 'poker');
+      if (newCells[pokerKey] > 0 && !oldCells[pokerKey]) events.push({ type: 'poker', name: p.name });
+      const wasBonus = schoolScore(oldCells, sc.id).bonus;
+      const nowBonus = schoolScore(newCells, sc.id).bonus;
+      if (!wasBonus && nowBonus) events.push({ type: 'bonus', name: p.name, school: sc.title });
+    }
+    let goodFound = false;
+    for (const r of ROWS) {
+      if (r.calc) continue;
+      for (const sc of SCHOOLS) {
+        const key = cellKey(sc.id, r.k);
+        const was = oldCells[key];
+        const now = newCells[key];
+        if (now != null && was !== now && isGood(r.k, now)) { goodFound = true; break; }
+      }
+      if (goodFound) break;
+    }
+    if (goodFound) events.push({ type: 'good' });
   }
-  if (!gameDone(before) && gameDone(after)) celebrateWinner(after);
+  if (!gameDone(before) && gameDone(after)) events.push({ type: 'winner', players: after });
+  return events;
 }
 
-// Итоги появляются, когда у всех игроков заполнены все 39 ячеек. Одинаковые очки делят место.
+function applyEvents(events) {
+  let goodDone = false;
+  for (const ev of events) {
+    if (ev.type === 'poker') celebratePoker(ev.name);
+    else if (ev.type === 'bonus') celebrateBonus(ev.name, ev.school);
+    else if (ev.type === 'good' && !goodDone) { goodDone = true; celebrateGood(); }
+  }
+  const win = events.find(ev => ev.type === 'winner');
+  if (win) celebrateWinner(win.players);
+}
+
+// Итоги появляются, когда все оставшиеся игроки заполнили свои 39 ячеек. Одинаковые очки делят место.
 function renderResults(players) {
   const box = document.getElementById('results');
   const done = gameDone(players);
   box.hidden = !done;
   if (!done) return;
   const rows = players
+    .filter(p => !p.left)
     .map(p => ({ name: p.name, total: SCHOOLS.reduce((t, sc) => t + schoolScore(p.cells, sc.id).total, 0) }))
     .sort((a, b) => b.total - a.total);
   const medals = ['🥇', '🥈', '🥉'];
@@ -693,30 +972,57 @@ function renderResults(players) {
 
 function render() {
   const players = (state && state.players) || [];
-  const turn = (state && state.turn) || 0;
+  let turn = (state && state.turn) || 0;
+  if (players.length && (turn < 0 || turn >= players.length)) turn = 0;
+  const done = gameDone(players);
   const pick = document.getElementById('pick');
   const sheet = document.getElementById('sheet');
   renderResults(players);
   // Таблица перерисовывается, поэтому поле и его подсказки уже не актуальны.
   chipsBox.hidden = true;
 
+  // Автопередача хода: таймер ставят все открытые устройства; сработает только одна транзакция,
+  // остальные увидят, что ход уже передан. Так ход не зависнет, даже если телефон игрока закрыли.
+  clearTimeout(autoPassTimer);
+  autoPassTimer = null;
+  const autoPending = !!(state && state.autoPass && state.entered && !done);
+  if (autoPending) {
+    const turnAt = turn;
+    const cellAt = state.enteredCell;
+    autoPassTimer = setTimeout(() => {
+      autoPassTimer = null;
+      autoPassTurn(turnAt, cellAt);
+    }, AUTO_PASS_MS);
+  }
+
   // Экран выбора: кто вы или телевизор.
   pick.hidden = !!mode;
-  // Кнопки под итогами: исправление и отмена. Видны только на телефоне игрока, чей сейчас ход.
   const myIndex = mode && mode.type === 'player' ? players.findIndex(p => p.name === mode.name) : -1;
-  const myTurn = myIndex >= 0 && myIndex === turn;
-  const floatBar = document.getElementById('floatBar');
-  floatBar.hidden = !myTurn;
-  // Возвращать ход некому, если игрок в комнате один.
-  document.getElementById('floatBack').disabled = players.length < 2;
-  document.getElementById('floatPass').textContent = state && state.entered ? 'Передать ход' : 'Пропустить ход';
-  // Пока панель висит над таблицей, держим внизу запас места, чтобы она не закрывала нижние строки.
-  document.body.classList.toggle('has-pass', !floatBar.hidden);
+  const myPlayer = myIndex >= 0 ? players[myIndex] : null;
+  const myTurn = myIndex >= 0 && myIndex === turn && !!myPlayer && !myPlayer.left && !done;
+  if (done) fixMode = false;
+  const dock = document.getElementById('dock');
+  const dockNote = document.getElementById('dockNote');
+  const floatPass = document.getElementById('floatPass');
+  dock.hidden = !myTurn;
+  document.body.classList.toggle('has-dock', myTurn);
+  if (myTurn) {
+    const autoMine = !!(state && state.autoPass && state.entered && !done);
+    floatPass.textContent = state && state.entered ? 'Передать ход' : 'Пропустить ход';
+    floatPass.classList.toggle('waiting', autoMine);
+    dockNote.hidden = !autoMine;
+    dockNote.textContent = autoMine ? `⏳ Автоход через ${(AUTO_PASS_MS / 1000).toFixed(0)} с…` : '';
+  } else {
+    dockNote.hidden = true;
+    dockNote.textContent = '';
+  }
   document.getElementById('whoami').textContent =
     !mode ? '' : mode.type === 'player' ? `Вы: ${mode.name}` : 'Режим телевизора: все игроки';
 
   const undoBtn = document.getElementById('undoBtn');
   const fixBtn = document.getElementById('fixBtn');
+  const autoPassBtn = document.getElementById('autoPassBtn');
+  const quitGameBtn = document.getElementById('quitGameBtn');
   document.getElementById('actions').hidden = !myTurn;
   undoBtn.hidden = !(myTurn && state && state.undo && state.undo.p === turn);
   fixBtn.classList.toggle('on', fixMode);
@@ -724,15 +1030,21 @@ function render() {
   sheet.classList.toggle('fixing', myTurn && fixMode);
   document.getElementById('turnInfo').classList.toggle('mine', myTurn);
 
-  // Ход наступил для этого телефона: звук и вибрация только у того, кто теперь ходит.
+  autoPassBtn.hidden = !mode || mode.type !== 'player' || !state;
+  autoPassBtn.classList.toggle('on', !!(state && state.autoPass));
+  autoPassBtn.textContent = state && state.autoPass ? '⏱ Автоход: вкл' : '⏱ Автоход: выкл';
+  quitGameBtn.hidden = !(mode && mode.type === 'player' && myPlayer && !myPlayer.left && !done && state);
+
+  // Вибрация и звук, когда ход переходит к этому телефону.
   if (myTurn && lastTurn !== null && lastTurn !== turn) {
-    turnChime();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    sfx.turn();
   }
   lastTurn = turn;
 
   if (!mode) {
-    document.getElementById('pickList').innerHTML = players.map(p =>
+    const activePick = players.filter(p => !p.left);
+    document.getElementById('pickList').innerHTML = activePick.map(p =>
       `<button class="choice" data-name="${esc(p.name)}">Я — ${esc(p.name)}</button>`
     ).join('') || '<div class="title">Игроков пока нет. Добавьте их ниже и выберите себя.</div>';
     sheet.innerHTML = '';
@@ -748,54 +1060,48 @@ function render() {
     visible = idx >= 0 ? [idx] : [];
   }
 
-  let html = '<tr><th class="corner"></th>' + visible.map((i, pos) => {
+  let html = '<tr><th class="corner"></th>' + visible.map(i => {
     const p = players[i];
+    if (p.left) {
+      return `<th class="player left" colspan="3" title="Игрок вышел из игры"><div>${esc(p.name)} · вышел</div></th>`;
+    }
     const total = SCHOOLS.reduce((t, sc) => t + schoolScore(p.cells, sc.id).total, 0);
     const filled = filledCount(p);
     const pct = Math.round(filled / CELLS_PER_PLAYER * 100);
-    return `<th class="player ${i === turn ? 'turn' : ''}${pos < visible.length - 1 ? ' psep' : ''}" colspan="3" title="Заполнено ${filled} из ${CELLS_PER_PLAYER}">` +
+    return `<th class="player ${i === turn ? 'turn' : ''}" colspan="3" title="Заполнено ${filled} из ${CELLS_PER_PLAYER}">` +
       `<div>${esc(p.name)} · ${total}</div><div class="bar"><i style="width: ${pct}%"></i></div></th>`;
   }).join('') + '</tr>';
 
-  html += '<tr><th class="corner"></th>' + visible.map((_, pos) =>
-    SCHOOLS.map(sc => `<th class="school${pos < visible.length - 1 && sc.id === SCHOOLS.length ? ' psep' : ''}">${sc.title}</th>`).join('')
+  html += '<tr><th class="corner"></th>' + visible.map(() =>
+    SCHOOLS.map(sc => `<th class="school">${sc.title}</th>`).join('')
   ).join('') + '</tr>';
 
   for (const r of ROWS) {
     const ico = r.ico ? `<span class="ico">${r.ico}</span>` : '';
     html += `<tr><td class="label ${r.cls || ''}">${ico}${esc(r.t)}</td>`;
-    visible.forEach((i, pos) => {
+    visible.forEach(i => {
       const p = players[i];
       SCHOOLS.forEach(sc => {
-        // Граница между игроками: справа от последней школы игрока, если дальше есть ещё игрок.
-        const sep = pos < visible.length - 1 && sc.id === SCHOOLS.length ? ' psep' : '';
         if (r.calc) {
           const s = schoolScore(p.cells, sc.id);
           if (r.k === 'upper') {
             // При бонусе показываем сумму с бонусом сразу, например 99, и обводим её.
             html += s.bonus
-              ? `<td class="calc${sep}"><span class="bonus">${s.sumU + s.bonus}<svg viewBox="0 0 100 50" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M72 6 C40 2 8 8 6 26 C4 44 40 50 72 46 C96 42 98 22 80 12 C72 8 62 8 54 11"/></svg></span></td>`
-              : `<td class="calc${sep}">${s.sumU}</td>`;
+              ? `<td class="calc"><span class="bonus">${s.sumU + s.bonus}<svg viewBox="0 0 100 50" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M72 6 C40 2 8 8 6 26 C4 44 40 50 72 46 C96 42 98 22 80 12 C72 8 62 8 54 11"/></svg></span></td>`
+              : `<td class="calc">${s.sumU}</td>`;
           } else {
-            html += `<td class="calc${sep}">${s.total}</td>`;
+            html += `<td class="calc">${s.total}</td>`;
           }
         } else {
           const v = val(p.cells, sc.id, r.k);
-          // Телевизор правит любую ячейку любого игрока в любой ход,
-          // телефон — только свою колонку и по правилам хода.
-          const master = mode.type === 'view';
-          const editable = master || (mode.type === 'player' && isEditable(state, i, sc.id, r.k, fixMode));
+          // Вносить может только игрок, чей сейчас ход, и только на своём телефоне.
+          const editable = mode.type === 'player' && isEditable(state, i, sc.id, r.k, fixMode);
           const max = limitOf(r.k);
           const maxAttr = Number.isFinite(max) ? ` max="${max}"` : '';
           const cell = `data-p="${i}" data-s="${sc.id}" data-k="${r.k}"`;
-          // «Хорошее» значение: в «+» больше 22, в «−» меньше 10.
-          const good = v != null && ((r.k === 'plus' && v > 22) || (r.k === 'minus' && v < 10));
+          const good = isGood(r.k, v);
           const next = nextCell(p.cells, sc.id) === r.k ? `next ${i === turn ? 'live' : ''}` : '';
-          // Ячейка ещё закрыта по порядку: обычная на вид, но принимает только 0 (подсказка во всплывающей подсказке).
-          // Телевизору порядок не указ — ему подсказка не нужна.
-          const zeroOnly = editable && !master && !isOpen(p.cells, sc.id, r.k);
-          const hint = zeroOnly ? ' title="Закрыта по порядку школы: сюда можно записать только 0"' : '';
-          html += `<td class="${r.cls || ''}${sep} ${good ? 'good' : ''} ${next}"><input type="number" min="0"${maxAttr}${hint} value="${v == null ? '' : v}" ${editable ? '' : 'disabled'} ${cell}></td>`;
+          html += `<td class="${r.cls || ''} ${good ? 'good' : ''} ${next}"><input type="number" min="0"${maxAttr} value="${v == null ? '' : v}" ${editable ? '' : 'disabled'} ${cell}></td>`;
         }
       });
     });
@@ -805,10 +1111,14 @@ function render() {
   sheet.innerHTML = html;
 
   let info = players.length ? `Ходит: ${players[turn].name}` : 'Добавьте игроков';
-  if (mode.type === 'player' && state && state.entered) {
+  if (done) info = 'Игра завершена';
+  else if (mode.type === 'player' && state && state.entered) {
     info += ' · значение записано, можно исправить или передать ход';
+    if (state.autoPass) info += ' (автоход через пару секунд)';
   }
-  if (mode.type === 'player' && visible.length === 0) {
+  if (mode.type === 'player' && myPlayer && myPlayer.left) {
+    info = 'Вы вышли из игры. Нажмите «Сменить».';
+  } else if (mode.type === 'player' && visible.length === 0) {
     info = `Игрока «${mode.name}» нет в комнате. Нажмите «Сменить».`;
   }
   document.getElementById('turnInfo').textContent = info;
@@ -841,6 +1151,7 @@ function connect(c) {
   code = c;
   fixMode = false;
   lastTurn = null;
+  state = null;
   document.getElementById('join').hidden = true;
   document.getElementById('room').hidden = false;
   history.replaceState(null, '', '#' + code);
@@ -849,18 +1160,38 @@ function connect(c) {
   db.ref('rooms/' + code).on('value', snap => {
     const prev = state;
     state = snap.val();
-    if (prev && state) celebrateChanges(prev, state);
+    const events = prev && state ? collectEvents(prev, state) : [];
     render();
-  }, err => toast('Нет доступа к базе: ' + err.message));
+    if (events.length) applyEvents(events);
+  }, err => toast('Нет доступа к базе: ' + err.message, 'error'));
 
-  db.ref('.info/connected').on('value', s => {
+  if (connectedRef) connectedRef.off();
+  connectedRef = db.ref('.info/connected');
+  connectedRef.on('value', s => {
     document.getElementById('status').textContent = s.val() ? '● онлайн' : '● нет связи';
   });
 
   render();
 }
 
-// Список активных комнат. Заодно удаляет комнаты без изменений дольше двух суток.
+// Автоматическая передача хода: транзакция сработает только для того хода/ячейки,
+// для которых был запущен таймер; параллельные таймеры других устройств просто отменятся.
+function autoPassTurn(turnAt, cellAt) {
+  if (!code) return;
+  db.ref(`rooms/${code}`).transaction(room => {
+    if (!room || !room.autoPass || !room.entered || (room.turn || 0) !== turnAt || room.enteredCell !== cellAt) return;
+    if (!room.players || !room.players.length || gameDone(room.players)) return;
+    room.turn = nextActiveIndex(room.players, room.turn || 0);
+    room.entered = false;
+    room.enteredCell = null;
+    room.undo = null;
+    room.updatedAt = Date.now();
+    return room;
+  });
+}
+
+// Список комнат. Незавершённые комнаты без изменений дольше 7 дней удаляются,
+// завершённые игры хранятся, пока комнату не закроют.
 function showRooms() {
   db.ref('rooms').on('value', snap => {
     const all = snap.val() || {};
@@ -868,20 +1199,21 @@ function showRooms() {
     const active = [];
     for (const [id, room] of Object.entries(all)) {
       const updated = room && room.updatedAt;
-      if (!updated || now - updated > ROOM_TTL_MS) {
+      const done = !!(room && room.players && gameDone(room.players));
+      if (!updated || (!done && now - updated > ROOM_TTL_MS)) {
         db.ref('rooms/' + id).remove();
         continue;
       }
-      active.push({ id, room, updated });
+      active.push({ id, room, updated, done });
     }
     active.sort((a, b) => b.updated - a.updated);
 
-    document.getElementById('roomList').innerHTML = active.map(({ id, room, updated }) => {
-      const names = ((room && room.players) || []).map(p => esc(p.name)).join(', ') || 'пока без игроков';
-      return `<button class="choice" data-room="${esc(id)}"><span><b>${esc(id)}</b> · ${names}</span><small>${ago(updated)}</small></button>`;
+    document.getElementById('roomList').innerHTML = active.map(({ id, room, updated, done }) => {
+      const names = ((room && room.players) || []).map(p => esc(p.name) + (p.left ? ' (вышел)' : '')).join(', ') || 'пока без игроков';
+      return `<button class="choice" data-room="${esc(id)}"><span><b>${esc(id)}</b> · ${names}${done ? ' · 🏁 завершена' : ''}</span><small>${ago(updated)}</small></button>`;
     }).join('');
     document.getElementById('roomsTitle').textContent =
-      active.length ? 'Активные комнаты' : 'Активных комнат нет';
+      active.length ? 'Комнаты' : 'Активных комнат нет';
   });
 }
 
@@ -903,16 +1235,8 @@ document.getElementById('sheet').addEventListener('focusin', e => {
   if (!el.matches('input[data-k]') || el.disabled) return;
   activeInput = el;
   const row = ROWS.find(r => r.k === el.dataset.k);
-  const player = state && state.players[Number(el.dataset.p)];
-  const cells = (player && player.cells) || {};
-  // В закрытую по порядку ячейку можно записать только 0 — не предлагаем остальные варианты.
-  // Телевизору доступны все значения: он правит любую ячейку.
-  const zeroOnly = mode.type !== 'view' && !fixMode && !isOpen(cells, Number(el.dataset.s), row.k);
-  document.getElementById('chipsTitle').textContent = zeroOnly
-    ? `${row.t || row.ico}: закрыта по порядку — сюда можно записать только 0`
-    : `${row.t || row.ico}: выберите значение`;
-  const values = zeroOnly ? [0] : optionsOf(row.k);
-  chipList.innerHTML = values.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('');
+  document.getElementById('chipsTitle').textContent = `${row.t || row.ico}: выберите значение`;
+  chipList.innerHTML = optionsOf(row.k).map(v => `<button type="button" data-v="${v}">${v}</button>`).join('');
   chipsBox.hidden = false;
 });
 document.getElementById('sheet').addEventListener('focusout', () => { chipsBox.hidden = true; });
@@ -929,7 +1253,52 @@ document.getElementById('pickList').addEventListener('click', e => {
 
 document.getElementById('viewBtn').onclick = () => setMode({ type: 'view' });
 document.getElementById('switchBtn').onclick = () => setMode(null);
-// Выход на страницу входа. Комната не удаляется, вернуться можно из списка активных комнат.
+// Автопередача хода — общая настройка комнаты.
+document.getElementById('autoPassBtn').onclick = () => {
+  if (!code) return;
+  sfx.toggle();
+  db.ref(`rooms/${code}`).transaction(room => {
+    if (!room) return room;
+    room.autoPass = !room.autoPass;
+    if (!room.autoPass) delete room.autoPass;
+    room.updatedAt = Date.now();
+    return room;
+  });
+};
+// Выйти из текущей игры: игрок помечается вышедшим, его ходы пропускаются,
+// а этот телефон возвращается к списку комнат.
+document.getElementById('quitGameBtn').onclick = () => {
+  if (!mode || mode.type !== 'player' || !code) return;
+  if (!confirm('Выйти из игры? Ваши ходы будут пропускаться, а результат не попадёт в итоги. Вернуться в эту же игру будет нельзя.')) return;
+  const playerName = mode.name;
+  db.ref(`rooms/${code}`).transaction(room => {
+    if (!room || !room.players) return room;
+    const idx = room.players.findIndex(p => p.name === playerName);
+    if (idx < 0 || room.players[idx].left) return room;
+    if (gameDone(room.players)) return room;
+    room.players[idx].left = true;
+    if ((room.turn || 0) === idx) {
+      room.turn = nextActiveIndex(room.players, idx);
+      room.entered = false;
+      room.enteredCell = null;
+      room.undo = null;
+    } else if (room.undo && room.undo.p === idx) {
+      room.undo = null;
+    }
+    room.updatedAt = Date.now();
+    return room;
+  }, (err, committed) => {
+    if (err || !committed) {
+      sfx.error();
+      toast('Не удалось выйти из игры. Попробуйте ещё раз.', 'error');
+      return;
+    }
+    const c = code;
+    saveMode(c, null);
+    leaveRoom();
+  });
+};
+// Выход на страницу входа. Комната не удаляется, вернуться можно из списка комнат.
 document.getElementById('leaveBtn').onclick = leaveRoom;
 
 document.getElementById('joinBtn').onclick = () => {
@@ -937,8 +1306,25 @@ document.getElementById('joinBtn').onclick = () => {
   if (c) connect(c);
 };
 
-document.getElementById('newBtn').onclick = () => {
-  const id = String(Math.floor(1000 + Math.random() * 9000));
+document.getElementById('newBtn').onclick = async () => {
+  if (newRoomBusy) return;
+  newRoomBusy = true;
+  const btn = document.getElementById('newBtn');
+  btn.disabled = true;
+  let id = '';
+  try {
+    for (let i = 0; i < 8 && !id; i++) {
+      const candidate = String(Math.floor(100000 + Math.random() * 900000));
+      const snap = await Promise.race([
+        db.ref('rooms/' + candidate).once('value'),
+        new Promise(res => setTimeout(() => res(null), 1500))
+      ]);
+      if (!snap || !snap.exists()) id = candidate;
+    }
+  } catch (e) { /* если нет сети, просто пробуем случайный код */ }
+  if (!id) id = String(Math.floor(100000 + Math.random() * 900000));
+  newRoomBusy = false;
+  btn.disabled = false;
   connect(id);
   db.ref(`rooms/${id}/updatedAt`).set(Date.now());
 };
@@ -949,7 +1335,7 @@ document.getElementById('addBtn').onclick = () => {
   const name = input.value.trim();
   if (!name) return;
   if (state && (state.players || []).some(p => p.name === name)) {
-    toast('Игрок с таким именем уже есть.');
+    toast('Игрок с таким именем уже есть.', 'warn');
     return;
   }
   db.ref(`rooms/${code}/players`).transaction(list => {
@@ -962,12 +1348,15 @@ document.getElementById('addBtn').onclick = () => {
   input.value = '';
 };
 
-// Передача хода: следующий игрок, запись этого хода сбрасывается.
+// Передача хода: следующий активный игрок (вышедших пропускаем), запись этого хода сбрасывается.
 const passTurn = () => {
   fixMode = false;
+  clearTimeout(autoPassTimer);
+  autoPassTimer = null;
+  sfx.pass();
   db.ref(`rooms/${code}`).transaction(room => {
-    if (!room || !room.players || !room.players.length) return room;
-    room.turn = ((room.turn || 0) + 1) % room.players.length;
+    if (!room || !room.players || !room.players.length || gameDone(room.players)) return room;
+    room.turn = nextActiveIndex(room.players, room.turn || 0);
     room.entered = false;
     room.enteredCell = null;
     room.undo = null;
@@ -976,22 +1365,6 @@ const passTurn = () => {
   });
 };
 document.getElementById('floatPass').onclick = passTurn;
-
-// Возврат хода: ход уходит предыдущему игроку (например, ошиблись кнопкой или он забыл ячейку).
-const backTurn = () => {
-  fixMode = false;
-  db.ref(`rooms/${code}`).transaction(room => {
-    if (!room || !room.players || !room.players.length) return room;
-    const n = room.players.length;
-    room.turn = ((room.turn || 0) - 1 + n) % n;
-    room.entered = false;
-    room.enteredCell = null;
-    room.undo = null;
-    room.updatedAt = Date.now();
-    return room;
-  });
-};
-document.getElementById('floatBack').onclick = backTurn;
 
 // Закрыть комнату: удаляет её у всех, кто в ней.
 document.getElementById('closeBtn').onclick = () => {
@@ -1009,47 +1382,50 @@ document.getElementById('fixBtn').onclick = () => {
 
 // Отмена последнего хода: возвращает ячейку к прежнему значению.
 document.getElementById('undoBtn').onclick = () => {
+  sfx.undo();
   db.ref(`rooms/${code}`).transaction(room => {
-    if (!room || !room.undo || !room.players) return room;
+    if (!room || !room.undo || !room.players || gameDone(room.players)) return room;
     const u = room.undo;
     if ((room.turn || 0) !== u.p) return room;
     const player = room.players[u.p];
+    // Если игрок уже вышел, его прошлое исправление просто забываем.
+    if (player.left) {
+      room.undo = null;
+      room.updatedAt = Date.now();
+      return room;
+    }
     player.cells = player.cells || {};
     if (u.prev == null) delete player.cells[u.key];
     else player.cells[u.key] = u.prev;
-    room.entered = u.entered;
-    room.enteredCell = u.enteredCell;
+    room.entered = !!u.entered;
+    // Firebase не хранит null, поэтому отсутствующий enteredCell становится undefined — заменяем на null.
+    room.enteredCell = u.enteredCell || null;
     room.undo = null;
     room.updatedAt = Date.now();
     return room;
   });
 };
 
-// Одно значение за ход. Запись не передаёт ход: его можно исправить и передать вручную.
+// Одно значение за ход. Запись не передаёт ход: его можно исправить и передать вручную
+// (или подождать автопередачу, если она включена в комнате).
 // В режиме исправления запись не меняет признак «ход уже записан».
-// Ноль принимается в любой ячейке, ненулевое значение — только в открытую по порядку.
-// Телевизор (master) пишет в любую ячейку и не трогает ни ход, ни отмену — ход остаётся за игроком.
-function writeCell(playerIndex, school, k, v, fix = false, master = false) {
+function writeCell(playerIndex, school, k, v, fix = false) {
   db.ref(`rooms/${code}`).transaction(room => {
     if (!room || !room.players || !room.players.length) return room;
-    if (!isEditable(room, playerIndex, school, k, fix, master)) return;
+    if (!isEditable(room, playerIndex, school, k, fix)) return;
     if (checkValue(k, v)) return;
-    const cells = room.players[playerIndex].cells || {};
-    if (!master && !valueAllowed(cells, school, k, v)) return;
     const player = room.players[playerIndex];
     player.cells = player.cells || {};
     const key = cellKey(school, k);
-    if (!master) {
-      room.undo = {
-        p: playerIndex,
-        key,
-        prev: player.cells[key] ?? null,
-        entered: !!room.entered,
-        enteredCell: room.enteredCell || null
-      };
-    }
+    room.undo = {
+      p: playerIndex,
+      key,
+      prev: player.cells[key] ?? null,
+      entered: !!room.entered,
+      enteredCell: room.enteredCell || null
+    };
     player.cells[key] = v;
-    if (!fix && !master) {
+    if (!fix) {
       room.entered = true;
       room.enteredCell = key;
     }
@@ -1057,8 +1433,11 @@ function writeCell(playerIndex, school, k, v, fix = false, master = false) {
     return room;
   }, (err, committed) => {
     if (err || !committed) {
-      toast('Не записалось: сейчас ход другого игрока, ход уже сделан или в эту ячейку нельзя поставить это значение.');
+      sfx.error();
+      toast('Сейчас ход другого игрока или ячейка уже закрыта.', 'error');
       render();
+    } else {
+      sfx.write();
     }
   });
 }
@@ -1071,28 +1450,36 @@ document.getElementById('sheet').addEventListener('change', e => {
   const v = Number(el.value);
   const error = checkValue(k, v);
   if (error) {
-    toast(error);
+    sfx.error();
+    toast(error, 'error');
     render();
     return;
   }
   const school = Number(el.dataset.s);
   const playerIndex = Number(el.dataset.p);
-  const cells = state && state.players[playerIndex] && state.players[playerIndex].cells;
-  // Телевизор пишет в любую ячейку и не связан ни ходом, ни порядком школы.
-  if (mode.type === 'view') {
-    writeCell(playerIndex, school, k, v, false, true);
-    return;
-  }
-  if (!valueAllowed(cells, school, k, v)) {
-    toast('Эта ячейка закрыта по порядку школы: сюда можно записать только 0.');
-    render();
-    return;
-  }
+  const cells = state && state.players[playerIndex].cells;
   writeCell(playerIndex, school, k, v, fixMode && val(cells, school, k) != null);
 });
 
 // Тема оформления запоминается на устройстве.
 const themeSel = document.getElementById('themeSel');
+function setupSnow() {
+  const box = document.getElementById('snow');
+  if (!box || box.childElementCount) return;
+  const glyphs = ['❄', '❅', '❆', '✦', '❄', '•'];
+  for (let i = 0; i < 40; i++) {
+    const flake = document.createElement('span');
+    flake.textContent = glyphs[i % glyphs.length];
+    flake.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+    flake.style.fontSize = (8 + Math.random() * 14).toFixed(1) + 'px';
+    flake.style.animationDuration = (10 + Math.random() * 16).toFixed(1) + 's';
+    flake.style.animationDelay = (-Math.random() * 26).toFixed(1) + 's';
+    flake.style.opacity = (0.18 + Math.random() * 0.38).toFixed(2);
+    flake.style.setProperty('--drift', ((Math.random() - 0.5) * 150).toFixed(0) + 'px');
+    flake.style.setProperty('--sy', (Math.random() * 100).toFixed(1) + 'vh');
+    box.appendChild(flake);
+  }
+}
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   themeSel.value = t;
@@ -1100,33 +1487,18 @@ function applyTheme(t) {
 }
 let savedTheme = 'main';
 try { savedTheme = localStorage.getItem('kosti.theme') || 'main'; } catch (e) { /* без хранилища тема не запомнится */ }
+setupSnow();
 applyTheme(savedTheme);
 themeSel.onchange = () => {
   applyTheme(themeSel.value);
   try { localStorage.setItem('kosti.theme', themeSel.value); } catch (e) { /* без хранилища тема не запомнится */ }
 };
 
-// Экран телефона и телевизора не гаснет, пока открыта страница.
-// Блокировка снимается сама, когда вкладка уходит в фон, поэтому при возврате
-// запрашиваем её заново. На HTTPS (GitHub Pages) работает в Chrome, Edge и Safari.
-let wakeLock = null;
-async function keepScreenOn() {
-  if (!('wakeLock' in navigator) || wakeLock) return;
-  try {
-    wakeLock = await navigator.wakeLock.request('screen');
-    wakeLock.addEventListener('release', () => { wakeLock = null; });
-  } catch (e) { /* браузер не разрешил — играем без блокировки */ }
-}
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') keepScreenOn();
-});
-// На iOS запрос проходит надёжнее после первого касания экрана.
-document.addEventListener('pointerdown', keepScreenOn, { once: true });
-keepScreenOn();
-
-// Кнопки в итогах: начать заново или закрыть комнату.
 function leaveRoom() {
-  db.ref('rooms/' + code).off();
+  clearTimeout(autoPassTimer);
+  autoPassTimer = null;
+  if (connectedRef) { connectedRef.off(); connectedRef = null; }
+  if (code) db.ref('rooms/' + code).off();
   code = '';
   state = null;
   mode = null;
@@ -1134,8 +1506,8 @@ function leaveRoom() {
   lastTurn = null;
   history.replaceState(null, '', location.pathname);
   document.getElementById('room').hidden = true;
-  document.getElementById('floatBar').hidden = true;
-  document.body.classList.remove('has-pass');
+  document.getElementById('dock').hidden = true;
+  document.body.classList.remove('has-dock');
   document.getElementById('join').hidden = false;
   document.getElementById('code').value = '';
   fitTv();
@@ -1148,7 +1520,7 @@ document.getElementById('results').addEventListener('click', e => {
     if (!confirm('Начать игру заново? Все записанные значения будут стёрты, игроки останутся.')) return;
     db.ref(`rooms/${code}`).transaction(room => {
       if (!room || !room.players) return room;
-      room.players.forEach(p => { p.cells = {}; });
+      room.players.forEach(p => { p.cells = {}; if (p.left) delete p.left; });
       room.turn = 0;
       room.entered = false;
       room.enteredCell = null;
