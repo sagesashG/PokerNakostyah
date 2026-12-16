@@ -141,14 +141,16 @@
   }
   [hidden] { display: none !important; }
   .theme-pick {
-    margin: 0 0 12px auto;
-    padding: 6px 10px;
-    font-size: 14px;
+    margin: 0;
+    padding: 5px 8px;
+    font-size: 13px;
     color: var(--fg);
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 10px;
   }
+  #themeHome { text-align: right; margin-bottom: 10px; }
+  #themeHome:empty { display: none; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -182,6 +184,28 @@
     backdrop-filter: blur(10px);
   }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  /* Компактная верхняя панель: всегда только главное, остальные действия — в сворачиваемом меню. */
+  .top-panel { padding: 8px 10px; margin-bottom: 8px; border-radius: 14px; }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .top-meta { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .top-panel #status { font-size: 12px; }
+  .top-panel #whoami { font-size: 13px; }
+  .top-panel button { padding: 7px 10px; font-size: 13px; border-radius: 10px; }
+  .top-panel input:not([type=number]) { padding: 8px 10px; font-size: 14px; }
+  .top-row .theme-pick { flex: 0 0 auto; }
+  .menu-btn { font-size: 16px !important; line-height: 1; padding: 7px 11px !important; }
+  .away-btn.on { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 0 0 2px var(--glow); }
+  .room-menu {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .room-menu .row { gap: 8px; }
+  .room-menu .add-box { margin-top: 0; }
+  .room-menu .add-box summary { font-size: 13px; }
   .add-box { margin-top: 10px; }
   .add-box summary { cursor: pointer; color: var(--muted); font-size: 14px; }
   input, button { font: inherit; border-radius: 12px; border: 1px solid var(--line); padding: 10px 14px; }
@@ -215,7 +239,7 @@
   th { background: var(--head); font-weight: 700; }
   th.corner, td.label { position: sticky; left: 0; z-index: 1; background: var(--stick); }
   th.player { font-size: 17px; padding: 10px; }
-  th.player.left { opacity: 0.52; }
+  th.player.left, th.player.away { opacity: 0.52; }
   th.school { font-size: 12px; color: var(--muted); font-weight: 600; }
   th.turn { background: var(--turn); animation: glow 1.6s ease-in-out infinite; }
   @keyframes glow {
@@ -226,7 +250,23 @@
     0%, 100% { box-shadow: 0 0 0 2px var(--glow); }
     50% { box-shadow: 0 0 0 7px transparent; }
   }
-  #turnInfo.mine { animation: halo 1.6s ease-in-out infinite; }
+  .top-spacer { flex: 1 1 0; min-width: 0; }
+  #turnInfo {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #turnInfo:empty { display: none; }
+  #turnInfo.mine { animation: none; box-shadow: 0 0 0 2px var(--glow); }
   .bar { height: 6px; border-radius: 3px; background: var(--bar-bg); margin-top: 6px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--bar); transition: width 0.4s; }
   #chipList button { min-width: 48px; padding: 8px 10px; }
@@ -268,6 +308,8 @@
   td input:disabled { opacity: 0.7; }
   td input:focus { outline: 2px solid #a78bfa; background: rgba(255, 255, 255, 0.2); }
   #sheet.fixing td input:not(:disabled) { outline: 2px dashed #a78bfa; }
+  #actions { margin: -2px 0 8px; gap: 8px; }
+  #actions button { padding: 8px 12px; font-size: 14px; }
   /* Нижняя плашка с кнопкой хода: отдельная полоса под прокручиваемой областью. */
   .dock {
     position: fixed;
@@ -391,14 +433,32 @@
   }
   /* Телевизор: всё лишнее убрано, таблица масштабируется под экран целиком (см. fitTv). */
   body.tv #app { padding: 8px; }
-  body.tv .add-box, body.tv #turnInfo { display: none; }
+  body.tv .add-box, body.tv #turnInfo, body.tv #awayBtn, body.tv #menuBtn { display: none !important; }
   body.tv .theme-pick { position: fixed; right: 8px; bottom: 8px; margin: 0; z-index: 5; opacity: 0.6; }
-  body.tv #room > .card:first-child { padding: 6px 12px; margin-bottom: 8px; }
+  body.tv .top-panel { display: flex; align-items: center; gap: 10px; padding: 5px 10px; margin-bottom: 6px; border-radius: 12px; }
+  body.tv .top-row { flex: 0 0 auto; flex-wrap: nowrap; gap: 8px; }
+  body.tv .top-meta { flex-direction: row; align-items: center; gap: 8px; }
+  body.tv .top-row .theme-pick { position: fixed; }
+  body.tv .room-menu {
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.tv .room-menu .row { flex-wrap: nowrap; gap: 6px; }
+  body.tv .top-panel button { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
   body.tv .scroll { overflow: hidden; margin: 0 auto; }
   body.tv #sheet { min-width: 0; transform-origin: 0 0; }
   @media (max-width: 480px) {
     body { font-size: 16px; }
     td.label { padding-left: 6px; }
+    .top-panel { padding: 7px 8px; }
+    .top-row { gap: 6px; }
+    #turnInfo { font-size: 15px; padding: 5px 8px; }
+    .top-panel button { padding: 6px 9px; font-size: 12px; }
   }
 </style>
 </head>
@@ -407,12 +467,14 @@
 <div id="snow" aria-hidden="true"></div>
 
 <div id="app">
-<select id="themeSel" class="theme-pick">
-  <option value="main">Основная</option>
-  <option value="notebook">Тетрадь</option>
-  <option value="grass">Трава</option>
-  <option value="newyear">🎄 Новый год</option>
-</select>
+<div id="themeHome">
+  <select id="themeSel" class="theme-pick" title="Тема оформления">
+    <option value="main">Основная</option>
+    <option value="notebook">Тетрадь</option>
+    <option value="grass">Трава</option>
+    <option value="newyear">🎄 Новый год</option>
+  </select>
+</div>
 
 <div id="join" class="card">
   <div class="row">
@@ -427,24 +489,32 @@
 </div>
 
 <div id="room" hidden>
-  <div class="card">
-    <div class="row">
-      <span id="status"></span>
-      <span id="whoami"></span>
-      <span style="flex: 1"></span>
-      <button id="autoSkipBtn" class="ghost" hidden title="Автоматически пропускать ход игрока, который не сделал ход за выбранное время (30 или 60 с)">⏱ Автопропуск: выкл</button>
-      <button id="quitGameBtn" class="ghost" hidden title="Выйти из текущей игры: ходы будут пропускаться, результат не попадёт в итоги">Выйти из игры</button>
-      <button id="switchBtn" class="ghost">Сменить</button>
-      <button id="leaveBtn" class="ghost" title="Вернуться к списку комнат, игра сохранится">Покинуть комнату</button>
-      <button id="closeBtn" class="ghost">Закрыть комнату</button>
-    </div>
-    <details class="add-box">
-      <summary>Добавить игрока</summary>
-      <div class="row" style="margin-top: 10px">
-        <input id="newName" placeholder="Имя игрока">
-        <button id="addBtn">Добавить</button>
+  <div class="card top-panel" id="roomHeader">
+    <div class="top-row" id="topRow">
+      <div class="top-meta">
+        <span id="status"></span>
+        <span id="whoami"></span>
       </div>
-    </details>
+      <div id="turnInfo"></div>
+      <span class="top-spacer" aria-hidden="true"></span>
+      <button id="awayBtn" class="ghost away-btn" hidden title="Отметить, что вы отошли: ходы будут пропускаться, пока вы не вернётесь">⏸ Отошёл</button>
+      <button id="menuBtn" class="ghost menu-btn" aria-expanded="false" aria-controls="roomMenu" title="Действия и настройки комнаты">⚙</button>
+    </div>
+    <div id="roomMenu" class="room-menu" hidden>
+      <div class="row">
+        <button id="switchBtn" class="ghost">Сменить</button>
+        <button id="quitGameBtn" class="ghost" hidden title="Выйти из текущей игры: ходы будут пропускаться, результат не попадёт в итоги">Выйти из игры</button>
+        <button id="leaveBtn" class="ghost" title="Вернуться к списку комнат, игра сохранится">Покинуть комнату</button>
+        <button id="closeBtn" class="ghost">Закрыть комнату</button>
+      </div>
+      <details class="add-box">
+        <summary>Добавить игрока</summary>
+        <div class="row" style="margin-top: 10px">
+          <input id="newName" placeholder="Имя игрока">
+          <button id="addBtn">Добавить</button>
+        </div>
+      </details>
+    </div>
   </div>
 
   <div class="card" id="pick" hidden>
@@ -454,8 +524,7 @@
   </div>
 
   <div class="card" id="results" hidden></div>
-  <div class="card" id="turnInfo" style="font-size: 20px; font-weight: 700"></div>
-  <div class="row" id="actions" hidden style="margin: -4px 0 12px">
+  <div class="row" id="actions" hidden>
     <button id="fixBtn" class="ghost">✎ Исправить ячейку</button>
     <button id="undoBtn" class="ghost" hidden>↩ Отменить последний ход</button>
   </div>
@@ -495,8 +564,6 @@ const db = firebase.database();
 
 // Незавершённая комната без изменений удаляется через 7 дней. Завершённые игры хранятся, пока комнату не закроют.
 const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-// Варианты автопропуска отсутствующего игрока (секунды; 0 — выключено).
-const AUTO_SKIP_OPTIONS = [0, 30, 60];
 
 // Три школы. У каждого игрока своя колонка на каждую школу.
 const SCHOOLS = [
@@ -593,8 +660,8 @@ let mode = null;
 let fixMode = false;
 // Ход, на котором последний раз вибрировало устройство.
 let lastTurn = null;
-let autoSkipTimer = null;
-let autoSkipTicker = null;
+let menuOpen = false;
+let menuAutoTimer = null;
 let connectedRef = null;
 let newRoomBusy = false;
 let toastTimer = null;
@@ -643,7 +710,7 @@ function nextCell(cells, school) {
 function isEditable(room, playerIndex, school, k, fix = false) {
   if (!room || !room.players || (room.turn || 0) !== playerIndex) return false;
   const player = room.players[playerIndex];
-  if (!player || player.left) return false;
+  if (!player || player.left || player.away) return false;
   if (gameDone(room.players)) return false;
   const cells = player.cells || {};
   const filled = val(cells, school, k) != null;
@@ -664,13 +731,14 @@ function gameDone(players) {
   return active.length > 0 && active.every(p => filledCount(p) === CELLS_PER_PLAYER);
 }
 
-// Следующий активный игрок по кругу (вышедших пропускаем).
+// Следующий активный игрок по кругу (вышедших и временно отошедших пропускаем).
 function nextActiveIndex(players, from) {
   const n = (players || []).length;
   if (!n) return 0;
   for (let step = 1; step <= n; step++) {
     const idx = ((from || 0) + step) % n;
-    if (!players[idx].left) return idx;
+    const p = players[idx];
+    if (p && !p.left && !p.away) return idx;
   }
   return (from || 0) % n;
 }
@@ -708,6 +776,28 @@ function setMode(m) {
   fixMode = false;
   saveMode(code, m);
   render();
+}
+
+// Сворачиваемое меню комнаты: скрыто по умолчанию, само закрывается через 10 секунд
+// и при клике мимо панели. На телевизоре кнопки показываются в строке всегда.
+function syncMenu() {
+  const menu = document.getElementById('roomMenu');
+  const btn = document.getElementById('menuBtn');
+  const isTv = !!(mode && mode.type === 'view' && code);
+  menu.hidden = !(menuOpen || isTv);
+  const expanded = menuOpen && !isTv;
+  btn.classList.toggle('on', expanded);
+  btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  btn.title = menuOpen ? 'Свернуть действия комнаты' : 'Действия и настройки комнаты';
+}
+function setMenuOpen(open) {
+  menuOpen = !!open;
+  clearTimeout(menuAutoTimer);
+  menuAutoTimer = null;
+  syncMenu();
+  if (menuOpen && !(mode && mode.type === 'view' && code)) {
+    menuAutoTimer = setTimeout(() => setMenuOpen(false), 10000);
+  }
 }
 
 function toast(text, kind = 'error') {
@@ -982,63 +1072,30 @@ function render() {
   // Таблица перерисовывается, поэтому поле и его подсказки уже не актуальны.
   chipsBox.hidden = true;
 
-  // Автопропуск отсутствующего: если игрок не сделал ход за выбранное время,
-  // ход автоматически переходит следующему активному игроку. Таймер ставят все открытые
-  // устройства; сработает только одна транзакция, остальные увидят, что ход уже передан.
-  clearTimeout(autoSkipTimer);
-  clearInterval(autoSkipTicker);
-  autoSkipTimer = null;
-  autoSkipTicker = null;
-  const autoSkipSec = Number(state && state.autoSkipSec) || 0;
-  const autoSkipSetting = autoSkipSec > 0;
-  const autoSkipOn = !!(autoSkipSetting && state && players.length && !done);
-  let autoRemainSec = 0;
-  if (autoSkipOn) {
-    const startedAt = state.turnAt || state.updatedAt || Date.now();
-    const turnAt = state.turnAt || state.updatedAt || 0;
-    const turnIdx = turn;
-    const remainMs = Math.max(0, autoSkipSec * 1000 - (Date.now() - startedAt));
-    autoRemainSec = Math.max(0, Math.ceil(remainMs / 1000));
-    autoSkipTimer = setTimeout(() => {
-      autoSkipTimer = null;
-      autoSkipTurn(turnIdx, turnAt);
-    }, remainMs);
-    autoSkipTicker = setInterval(() => {
-      const note = document.getElementById('dockNote');
-      const secs = Math.max(0, Math.ceil((autoSkipSec * 1000 - (Date.now() - startedAt)) / 1000));
-      const btn = document.getElementById('floatPass');
-      if (btn) btn.classList.toggle('waiting', secs <= 5);
-      if (!note || note.hidden) return;
-      note.textContent = `⏳ Автопропуск через ${secs} с…`;
-    }, 500);
-  }
-
   // Экран выбора: кто вы или телевизор.
   pick.hidden = !!mode;
   const myIndex = mode && mode.type === 'player' ? players.findIndex(p => p.name === mode.name) : -1;
   const myPlayer = myIndex >= 0 ? players[myIndex] : null;
-  const myTurn = myIndex >= 0 && myIndex === turn && !!myPlayer && !myPlayer.left && !done;
+  const myAway = !!(myPlayer && myPlayer.away);
+  const myTurn = myIndex >= 0 && myIndex === turn && !!myPlayer && !myPlayer.left && !myAway && !done;
   if (done) fixMode = false;
   const dock = document.getElementById('dock');
-  const dockNote = document.getElementById('dockNote');
   const floatPass = document.getElementById('floatPass');
   dock.hidden = !myTurn;
   document.body.classList.toggle('has-dock', myTurn);
   if (myTurn) {
     floatPass.textContent = state && state.entered ? 'Передать ход' : 'Пропустить ход';
-    floatPass.classList.toggle('waiting', autoSkipOn && autoRemainSec <= 5);
-    dockNote.hidden = !autoSkipOn;
-    dockNote.textContent = autoSkipOn ? `⏳ Автопропуск через ${autoRemainSec} с…` : '';
-  } else {
-    dockNote.hidden = true;
-    dockNote.textContent = '';
+    floatPass.classList.remove('waiting');
   }
+  const dockNote = document.getElementById('dockNote');
+  dockNote.hidden = true;
+  dockNote.textContent = '';
   document.getElementById('whoami').textContent =
-    !mode ? '' : mode.type === 'player' ? `Вы: ${mode.name}` : 'Режим телевизора: все игроки';
+    !mode ? '' : mode.type === 'player' ? `Вы: ${mode.name}${myAway ? ' · отошёл' : ''}` : 'Режим телевизора: все игроки';
 
   const undoBtn = document.getElementById('undoBtn');
   const fixBtn = document.getElementById('fixBtn');
-  const autoSkipBtn = document.getElementById('autoSkipBtn');
+  const awayBtn = document.getElementById('awayBtn');
   const quitGameBtn = document.getElementById('quitGameBtn');
   document.getElementById('actions').hidden = !myTurn;
   undoBtn.hidden = !(myTurn && state && state.undo && state.undo.p === turn);
@@ -1047,10 +1104,13 @@ function render() {
   sheet.classList.toggle('fixing', myTurn && fixMode);
   document.getElementById('turnInfo').classList.toggle('mine', myTurn);
 
-  autoSkipBtn.hidden = !mode || mode.type !== 'player' || !state;
-  autoSkipBtn.classList.toggle('on', autoSkipSetting);
-  autoSkipBtn.textContent = autoSkipSetting ? `⏱ Автопропуск: ${autoSkipSec} с` : '⏱ Автопропуск: выкл';
-  quitGameBtn.hidden = !(mode && mode.type === 'player' && myPlayer && !myPlayer.left && !done && state);
+  const canMarkAway = !!(mode && mode.type === 'player' && myPlayer && !myPlayer.left && !done && state);
+  awayBtn.hidden = !canMarkAway;
+  awayBtn.classList.toggle('on', myAway);
+  awayBtn.textContent = myAway ? '▶ Я вернулся' : '⏸ Отошёл';
+  awayBtn.title = myAway ? 'Вернуться в игру: снова участвовать в ходах' : 'Отметить, что вы отошли: ваши ходы будут пропускаться, пока вы не вернётесь';
+  quitGameBtn.hidden = !canMarkAway;
+  syncMenu();
 
   // Вибрация и звук, когда ход переходит к этому телефону.
   if (myTurn && lastTurn !== null && lastTurn !== turn) {
@@ -1081,6 +1141,9 @@ function render() {
     const p = players[i];
     if (p.left) {
       return `<th class="player left" colspan="3" title="Игрок вышел из игры"><div>${esc(p.name)} · вышел</div></th>`;
+    }
+    if (p.away) {
+      return `<th class="player away" colspan="3" title="Игрок отошёл — его ходы пропускаются"><div>${esc(p.name)} · отошёл</div></th>`;
     }
     const total = SCHOOLS.reduce((t, sc) => t + schoolScore(p.cells, sc.id).total, 0);
     const filled = filledCount(p);
@@ -1117,7 +1180,7 @@ function render() {
           const maxAttr = Number.isFinite(max) ? ` max="${max}"` : '';
           const cell = `data-p="${i}" data-s="${sc.id}" data-k="${r.k}"`;
           const good = isGood(r.k, v);
-          const next = nextCell(p.cells, sc.id) === r.k ? `next ${i === turn ? 'live' : ''}` : '';
+          const next = nextCell(p.cells, sc.id) === r.k ? `next ${i === turn && !p.away && !p.left ? 'live' : ''}` : '';
           html += `<td class="${r.cls || ''} ${good ? 'good' : ''} ${next}"><input type="number" min="0"${maxAttr} value="${v == null ? '' : v}" ${editable ? '' : 'disabled'} ${cell}></td>`;
         }
       });
@@ -1129,9 +1192,6 @@ function render() {
 
   let info = players.length ? `Ходит: ${players[turn].name}` : 'Добавьте игроков';
   if (done) info = 'Игра завершена';
-  else if (mode.type === 'player' && state && state.entered) {
-    info += ' · значение записано, можно исправить или передать ход';
-  }
   if (mode.type === 'player' && myPlayer && myPlayer.left) {
     info = 'Вы вышли из игры. Нажмите «Сменить».';
   } else if (mode.type === 'player' && visible.length === 0) {
@@ -1168,8 +1228,16 @@ function connect(c) {
   fixMode = false;
   lastTurn = null;
   state = null;
+  menuOpen = false;
+  clearTimeout(menuAutoTimer);
+  menuAutoTimer = null;
   document.getElementById('join').hidden = true;
   document.getElementById('room').hidden = false;
+  // В комнате компактный выбор темы живёт в верхней панели; на экране входа — над списком комнат.
+  const topRow = document.getElementById('topRow');
+  const themeSelect = document.getElementById('themeSel');
+  const menuBtn = document.getElementById('menuBtn');
+  if (topRow && themeSelect && menuBtn) topRow.insertBefore(themeSelect, menuBtn);
   history.replaceState(null, '', '#' + code);
   mode = loadMode(code);
 
@@ -1188,25 +1256,6 @@ function connect(c) {
   });
 
   render();
-}
-
-// Автопропуск отсутствующего: транзакция сработает только для того хода,
-// для которого был запущен таймер; параллельные таймеры других устройств просто отменятся.
-function autoSkipTurn(turnIdx, turnAt) {
-  if (!code) return;
-  db.ref(`rooms/${code}`).transaction(room => {
-    if (!room || !room.autoSkipSec || !room.players || !room.players.length || gameDone(room.players)) return;
-    if ((room.turn || 0) !== turnIdx) return;
-    const curTurnAt = room.turnAt || room.updatedAt || 0;
-    if (curTurnAt !== turnAt) return;
-    room.turn = nextActiveIndex(room.players, room.turn || 0);
-    room.entered = false;
-    room.enteredCell = null;
-    room.undo = null;
-    room.turnAt = Date.now();
-    room.updatedAt = Date.now();
-    return room;
-  });
 }
 
 // Список комнат. Незавершённые комнаты без изменений дольше 7 дней удаляются,
@@ -1228,7 +1277,7 @@ function showRooms() {
     active.sort((a, b) => b.updated - a.updated);
 
     document.getElementById('roomList').innerHTML = active.map(({ id, room, updated, done }) => {
-      const names = ((room && room.players) || []).map(p => esc(p.name) + (p.left ? ' (вышел)' : '')).join(', ') || 'пока без игроков';
+      const names = ((room && room.players) || []).map(p => esc(p.name) + (p.left ? ' (вышел)' : p.away ? ' (отошёл)' : '')).join(', ') || 'пока без игроков';
       return `<button class="choice" data-room="${esc(id)}"><span><b>${esc(id)}</b> · ${names}${done ? ' · 🏁 завершена' : ''}</span><small>${ago(updated)}</small></button>`;
     }).join('');
     document.getElementById('roomsTitle').textContent =
@@ -1270,24 +1319,53 @@ document.getElementById('pickList').addEventListener('click', e => {
   if (btn) setMode({ type: 'player', name: btn.dataset.name });
 });
 
-document.getElementById('viewBtn').onclick = () => setMode({ type: 'view' });
-document.getElementById('switchBtn').onclick = () => setMode(null);
-// Автопропуск отсутствующего — общая настройка комнаты: выкл → 30 с → 60 с → выкл.
-document.getElementById('autoSkipBtn').onclick = () => {
-  if (!code) return;
+document.getElementById('viewBtn').onclick = () => { setMenuOpen(false); setMode({ type: 'view' }); };
+document.getElementById('switchBtn').onclick = () => { setMenuOpen(false); setMode(null); };
+document.getElementById('menuBtn').onclick = () => setMenuOpen(!menuOpen);
+// «Отошёл»: временно пропускать ходы этого игрока, пока он не нажмёт «Я вернулся».
+document.getElementById('awayBtn').onclick = () => {
+  if (!mode || mode.type !== 'player' || !code) return;
+  const playerName = mode.name;
   sfx.toggle();
   db.ref(`rooms/${code}`).transaction(room => {
-    if (!room) return room;
-    const cur = Number(room.autoSkipSec) || 0;
-    const idx = AUTO_SKIP_OPTIONS.indexOf(cur);
-    const next = AUTO_SKIP_OPTIONS[(idx + 1) % AUTO_SKIP_OPTIONS.length];
-    if (next) room.autoSkipSec = next; else delete room.autoSkipSec;
-    // При смене настройки текущему игроку даём полное время на ход.
-    room.turnAt = Date.now();
+    if (!room || !room.players) return room;
+    const idx = room.players.findIndex(p => p.name === playerName);
+    if (idx < 0) return room;
+    const p = room.players[idx];
+    if (p.left || gameDone(room.players)) return room;
+    const goingAway = !p.away;
+    if (goingAway) p.away = true; else delete p.away;
+    if (goingAway) {
+      if ((room.turn || 0) === idx) {
+        room.turn = nextActiveIndex(room.players, idx);
+        room.entered = false;
+        room.enteredCell = null;
+        room.undo = null;
+      }
+    } else {
+      // Вернулся: если ход сейчас числится за отсутствующим (например, отошли все),
+      // передаём ход первому активному игроку — им окажется вернувшийся.
+      const cur = room.players[room.turn || 0];
+      if (!cur || cur.left || cur.away) {
+        const activeIdx = room.players.findIndex(q => q && !q.left && !q.away);
+        if (activeIdx >= 0) {
+          room.turn = activeIdx;
+          room.entered = false;
+          room.enteredCell = null;
+          room.undo = null;
+        }
+      }
+    }
     room.updatedAt = Date.now();
     return room;
   });
 };
+// Клик мимо верхней панели сворачивает открытое меню комнаты.
+document.addEventListener('click', e => {
+  if (!menuOpen) return;
+  const header = document.getElementById('roomHeader');
+  if (header && !header.contains(e.target)) setMenuOpen(false);
+});
 // Выйти из текущей игры: игрок помечается вышедшим, его ходы пропускаются,
 // а этот телефон возвращается к списку комнат.
 document.getElementById('quitGameBtn').onclick = () => {
@@ -1379,10 +1457,6 @@ document.getElementById('addBtn').onclick = () => {
 // Передача хода: следующий активный игрок (вышедших пропускаем), запись этого хода сбрасывается.
 const passTurn = () => {
   fixMode = false;
-  clearTimeout(autoSkipTimer);
-  clearInterval(autoSkipTicker);
-  autoSkipTimer = null;
-  autoSkipTicker = null;
   sfx.pass();
   db.ref(`rooms/${code}`).transaction(room => {
     if (!room || !room.players || !room.players.length || gameDone(room.players)) return room;
@@ -1525,10 +1599,9 @@ themeSel.onchange = () => {
 };
 
 function leaveRoom() {
-  clearTimeout(autoSkipTimer);
-  clearInterval(autoSkipTicker);
-  autoSkipTimer = null;
-  autoSkipTicker = null;
+  clearTimeout(menuAutoTimer);
+  menuAutoTimer = null;
+  menuOpen = false;
   if (connectedRef) { connectedRef.off(); connectedRef = null; }
   if (code) db.ref('rooms/' + code).off();
   code = '';
@@ -1539,9 +1612,16 @@ function leaveRoom() {
   history.replaceState(null, '', location.pathname);
   document.getElementById('room').hidden = true;
   document.getElementById('dock').hidden = true;
+  document.getElementById('roomMenu').hidden = true;
+  const menuBtn = document.getElementById('menuBtn');
+  menuBtn.classList.remove('on');
+  menuBtn.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('has-dock');
   document.getElementById('join').hidden = false;
   document.getElementById('code').value = '';
+  const themeHome = document.getElementById('themeHome');
+  const themeSelect = document.getElementById('themeSel');
+  if (themeHome && themeSelect) themeHome.appendChild(themeSelect);
   fitTv();
 }
 
@@ -1552,7 +1632,7 @@ document.getElementById('results').addEventListener('click', e => {
     if (!confirm('Начать игру заново? Все записанные значения будут стёрты, игроки останутся.')) return;
     db.ref(`rooms/${code}`).transaction(room => {
       if (!room || !room.players) return room;
-      room.players.forEach(p => { p.cells = {}; if (p.left) delete p.left; });
+      room.players.forEach(p => { p.cells = {}; if (p.left) delete p.left; if (p.away) delete p.away; });
       room.turn = 0;
       room.entered = false;
       room.enteredCell = null;
