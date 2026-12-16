@@ -432,7 +432,7 @@
       <span id="status"></span>
       <span id="whoami"></span>
       <span style="flex: 1"></span>
-      <button id="autoPassBtn" class="ghost" hidden title="Автоматически передавать ход следующему игроку после ввода значения">⏱ Автоход: выкл</button>
+      <button id="autoSkipBtn" class="ghost" hidden title="Автоматически пропускать ход игрока, который не сделал ход за выбранное время (30 или 60 с)">⏱ Автопропуск: выкл</button>
       <button id="quitGameBtn" class="ghost" hidden title="Выйти из текущей игры: ходы будут пропускаться, результат не попадёт в итоги">Выйти из игры</button>
       <button id="switchBtn" class="ghost">Сменить</button>
       <button id="leaveBtn" class="ghost" title="Вернуться к списку комнат, игра сохранится">Покинуть комнату</button>
@@ -495,8 +495,8 @@ const db = firebase.database();
 
 // Незавершённая комната без изменений удаляется через 7 дней. Завершённые игры хранятся, пока комнату не закроют.
 const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-// Задержка автопередачи хода после записи значения.
-const AUTO_PASS_MS = 2000;
+// Варианты автопропуска отсутствующего игрока (секунды; 0 — выключено).
+const AUTO_SKIP_OPTIONS = [0, 30, 60];
 
 // Три школы. У каждого игрока своя колонка на каждую школу.
 const SCHOOLS = [
@@ -593,7 +593,8 @@ let mode = null;
 let fixMode = false;
 // Ход, на котором последний раз вибрировало устройство.
 let lastTurn = null;
-let autoPassTimer = null;
+let autoSkipTimer = null;
+let autoSkipTicker = null;
 let connectedRef = null;
 let newRoomBusy = false;
 let toastTimer = null;
@@ -981,18 +982,35 @@ function render() {
   // Таблица перерисовывается, поэтому поле и его подсказки уже не актуальны.
   chipsBox.hidden = true;
 
-  // Автопередача хода: таймер ставят все открытые устройства; сработает только одна транзакция,
-  // остальные увидят, что ход уже передан. Так ход не зависнет, даже если телефон игрока закрыли.
-  clearTimeout(autoPassTimer);
-  autoPassTimer = null;
-  const autoPending = !!(state && state.autoPass && state.entered && !done);
-  if (autoPending) {
-    const turnAt = turn;
-    const cellAt = state.enteredCell;
-    autoPassTimer = setTimeout(() => {
-      autoPassTimer = null;
-      autoPassTurn(turnAt, cellAt);
-    }, AUTO_PASS_MS);
+  // Автопропуск отсутствующего: если игрок не сделал ход за выбранное время,
+  // ход автоматически переходит следующему активному игроку. Таймер ставят все открытые
+  // устройства; сработает только одна транзакция, остальные увидят, что ход уже передан.
+  clearTimeout(autoSkipTimer);
+  clearInterval(autoSkipTicker);
+  autoSkipTimer = null;
+  autoSkipTicker = null;
+  const autoSkipSec = Number(state && state.autoSkipSec) || 0;
+  const autoSkipSetting = autoSkipSec > 0;
+  const autoSkipOn = !!(autoSkipSetting && state && players.length && !done);
+  let autoRemainSec = 0;
+  if (autoSkipOn) {
+    const startedAt = state.turnAt || state.updatedAt || Date.now();
+    const turnAt = state.turnAt || state.updatedAt || 0;
+    const turnIdx = turn;
+    const remainMs = Math.max(0, autoSkipSec * 1000 - (Date.now() - startedAt));
+    autoRemainSec = Math.max(0, Math.ceil(remainMs / 1000));
+    autoSkipTimer = setTimeout(() => {
+      autoSkipTimer = null;
+      autoSkipTurn(turnIdx, turnAt);
+    }, remainMs);
+    autoSkipTicker = setInterval(() => {
+      const note = document.getElementById('dockNote');
+      const secs = Math.max(0, Math.ceil((autoSkipSec * 1000 - (Date.now() - startedAt)) / 1000));
+      const btn = document.getElementById('floatPass');
+      if (btn) btn.classList.toggle('waiting', secs <= 5);
+      if (!note || note.hidden) return;
+      note.textContent = `⏳ Автопропуск через ${secs} с…`;
+    }, 500);
   }
 
   // Экран выбора: кто вы или телевизор.
@@ -1007,11 +1025,10 @@ function render() {
   dock.hidden = !myTurn;
   document.body.classList.toggle('has-dock', myTurn);
   if (myTurn) {
-    const autoMine = !!(state && state.autoPass && state.entered && !done);
     floatPass.textContent = state && state.entered ? 'Передать ход' : 'Пропустить ход';
-    floatPass.classList.toggle('waiting', autoMine);
-    dockNote.hidden = !autoMine;
-    dockNote.textContent = autoMine ? `⏳ Автоход через ${(AUTO_PASS_MS / 1000).toFixed(0)} с…` : '';
+    floatPass.classList.toggle('waiting', autoSkipOn && autoRemainSec <= 5);
+    dockNote.hidden = !autoSkipOn;
+    dockNote.textContent = autoSkipOn ? `⏳ Автопропуск через ${autoRemainSec} с…` : '';
   } else {
     dockNote.hidden = true;
     dockNote.textContent = '';
@@ -1021,7 +1038,7 @@ function render() {
 
   const undoBtn = document.getElementById('undoBtn');
   const fixBtn = document.getElementById('fixBtn');
-  const autoPassBtn = document.getElementById('autoPassBtn');
+  const autoSkipBtn = document.getElementById('autoSkipBtn');
   const quitGameBtn = document.getElementById('quitGameBtn');
   document.getElementById('actions').hidden = !myTurn;
   undoBtn.hidden = !(myTurn && state && state.undo && state.undo.p === turn);
@@ -1030,9 +1047,9 @@ function render() {
   sheet.classList.toggle('fixing', myTurn && fixMode);
   document.getElementById('turnInfo').classList.toggle('mine', myTurn);
 
-  autoPassBtn.hidden = !mode || mode.type !== 'player' || !state;
-  autoPassBtn.classList.toggle('on', !!(state && state.autoPass));
-  autoPassBtn.textContent = state && state.autoPass ? '⏱ Автоход: вкл' : '⏱ Автоход: выкл';
+  autoSkipBtn.hidden = !mode || mode.type !== 'player' || !state;
+  autoSkipBtn.classList.toggle('on', autoSkipSetting);
+  autoSkipBtn.textContent = autoSkipSetting ? `⏱ Автопропуск: ${autoSkipSec} с` : '⏱ Автопропуск: выкл';
   quitGameBtn.hidden = !(mode && mode.type === 'player' && myPlayer && !myPlayer.left && !done && state);
 
   // Вибрация и звук, когда ход переходит к этому телефону.
@@ -1114,7 +1131,6 @@ function render() {
   if (done) info = 'Игра завершена';
   else if (mode.type === 'player' && state && state.entered) {
     info += ' · значение записано, можно исправить или передать ход';
-    if (state.autoPass) info += ' (автоход через пару секунд)';
   }
   if (mode.type === 'player' && myPlayer && myPlayer.left) {
     info = 'Вы вышли из игры. Нажмите «Сменить».';
@@ -1174,17 +1190,20 @@ function connect(c) {
   render();
 }
 
-// Автоматическая передача хода: транзакция сработает только для того хода/ячейки,
-// для которых был запущен таймер; параллельные таймеры других устройств просто отменятся.
-function autoPassTurn(turnAt, cellAt) {
+// Автопропуск отсутствующего: транзакция сработает только для того хода,
+// для которого был запущен таймер; параллельные таймеры других устройств просто отменятся.
+function autoSkipTurn(turnIdx, turnAt) {
   if (!code) return;
   db.ref(`rooms/${code}`).transaction(room => {
-    if (!room || !room.autoPass || !room.entered || (room.turn || 0) !== turnAt || room.enteredCell !== cellAt) return;
-    if (!room.players || !room.players.length || gameDone(room.players)) return;
+    if (!room || !room.autoSkipSec || !room.players || !room.players.length || gameDone(room.players)) return;
+    if ((room.turn || 0) !== turnIdx) return;
+    const curTurnAt = room.turnAt || room.updatedAt || 0;
+    if (curTurnAt !== turnAt) return;
     room.turn = nextActiveIndex(room.players, room.turn || 0);
     room.entered = false;
     room.enteredCell = null;
     room.undo = null;
+    room.turnAt = Date.now();
     room.updatedAt = Date.now();
     return room;
   });
@@ -1253,14 +1272,18 @@ document.getElementById('pickList').addEventListener('click', e => {
 
 document.getElementById('viewBtn').onclick = () => setMode({ type: 'view' });
 document.getElementById('switchBtn').onclick = () => setMode(null);
-// Автопередача хода — общая настройка комнаты.
-document.getElementById('autoPassBtn').onclick = () => {
+// Автопропуск отсутствующего — общая настройка комнаты: выкл → 30 с → 60 с → выкл.
+document.getElementById('autoSkipBtn').onclick = () => {
   if (!code) return;
   sfx.toggle();
   db.ref(`rooms/${code}`).transaction(room => {
     if (!room) return room;
-    room.autoPass = !room.autoPass;
-    if (!room.autoPass) delete room.autoPass;
+    const cur = Number(room.autoSkipSec) || 0;
+    const idx = AUTO_SKIP_OPTIONS.indexOf(cur);
+    const next = AUTO_SKIP_OPTIONS[(idx + 1) % AUTO_SKIP_OPTIONS.length];
+    if (next) room.autoSkipSec = next; else delete room.autoSkipSec;
+    // При смене настройки текущему игроку даём полное время на ход.
+    room.turnAt = Date.now();
     room.updatedAt = Date.now();
     return room;
   });
@@ -1282,6 +1305,7 @@ document.getElementById('quitGameBtn').onclick = () => {
       room.entered = false;
       room.enteredCell = null;
       room.undo = null;
+      room.turnAt = Date.now();
     } else if (room.undo && room.undo.p === idx) {
       room.undo = null;
     }
@@ -1327,6 +1351,7 @@ document.getElementById('newBtn').onclick = async () => {
   btn.disabled = false;
   connect(id);
   db.ref(`rooms/${id}/updatedAt`).set(Date.now());
+  db.ref(`rooms/${id}/turnAt`).set(Date.now());
 };
 
 // Имена уникальны: по имени телефон находит свою колонку.
@@ -1338,21 +1363,26 @@ document.getElementById('addBtn').onclick = () => {
     toast('Игрок с таким именем уже есть.', 'warn');
     return;
   }
-  db.ref(`rooms/${code}/players`).transaction(list => {
-    list = list || [];
-    if (list.some(p => p.name === name)) return;
+  db.ref(`rooms/${code}`).transaction(room => {
+    if (!room) room = {};
+    const list = Array.isArray(room.players) ? room.players : [];
+    if (list.some(p => p && p.name === name)) return;
     list.push({ name, cells: {} });
-    return list;
+    room.players = list;
+    if (!room.turnAt) room.turnAt = Date.now();
+    room.updatedAt = Date.now();
+    return room;
   });
-  db.ref(`rooms/${code}/updatedAt`).set(Date.now());
   input.value = '';
 };
 
 // Передача хода: следующий активный игрок (вышедших пропускаем), запись этого хода сбрасывается.
 const passTurn = () => {
   fixMode = false;
-  clearTimeout(autoPassTimer);
-  autoPassTimer = null;
+  clearTimeout(autoSkipTimer);
+  clearInterval(autoSkipTicker);
+  autoSkipTimer = null;
+  autoSkipTicker = null;
   sfx.pass();
   db.ref(`rooms/${code}`).transaction(room => {
     if (!room || !room.players || !room.players.length || gameDone(room.players)) return room;
@@ -1360,6 +1390,7 @@ const passTurn = () => {
     room.entered = false;
     room.enteredCell = null;
     room.undo = null;
+    room.turnAt = Date.now();
     room.updatedAt = Date.now();
     return room;
   });
@@ -1406,8 +1437,7 @@ document.getElementById('undoBtn').onclick = () => {
   });
 };
 
-// Одно значение за ход. Запись не передаёт ход: его можно исправить и передать вручную
-// (или подождать автопередачу, если она включена в комнате).
+// Одно значение за ход. Запись не передаёт ход: его можно исправить и передать вручную.
 // В режиме исправления запись не меняет признак «ход уже записан».
 function writeCell(playerIndex, school, k, v, fix = false) {
   db.ref(`rooms/${code}`).transaction(room => {
@@ -1495,8 +1525,10 @@ themeSel.onchange = () => {
 };
 
 function leaveRoom() {
-  clearTimeout(autoPassTimer);
-  autoPassTimer = null;
+  clearTimeout(autoSkipTimer);
+  clearInterval(autoSkipTicker);
+  autoSkipTimer = null;
+  autoSkipTicker = null;
   if (connectedRef) { connectedRef.off(); connectedRef = null; }
   if (code) db.ref('rooms/' + code).off();
   code = '';
@@ -1525,6 +1557,7 @@ document.getElementById('results').addEventListener('click', e => {
       room.entered = false;
       room.enteredCell = null;
       room.undo = null;
+      room.turnAt = Date.now();
       room.updatedAt = Date.now();
       return room;
     });
